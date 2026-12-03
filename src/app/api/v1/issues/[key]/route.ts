@@ -1,3 +1,4 @@
+import { resolveProjectAssignee } from "@/lib/assignee";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resolveStatusForProject, PRIORITY_MAP, TYPE_MAP, formatIssue } from "../../_helpers";
@@ -134,16 +135,11 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ key
         if (typeof assigneeId !== "string") {
           return NextResponse.json({ error: "assigneeId must be a string or null" }, { status: 400 });
         }
-        const assigneeMember = await prisma.projectMember.findUnique({
-          where: { userId_projectId: { userId: assigneeId, projectId: issue.projectId } },
-        });
-        if (!assigneeMember) {
-          return NextResponse.json(
-            { error: "Assignee is not a member of this project" },
-            { status: 400 }
-          );
+        const resolved = await resolveProjectAssignee(assigneeId, issue.projectId);
+        if (!resolved.ok) {
+          return NextResponse.json({ error: resolved.error }, { status: 400 });
         }
-        updates.assigneeId = assigneeId;
+        updates.assigneeId = resolved.userId;
       } else {
         updates.assigneeId = null;
       }
