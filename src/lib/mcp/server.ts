@@ -213,6 +213,31 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
   );
 
   server.registerTool(
+    "get_issue",
+    {
+      title: "Get Issue",
+      description:
+        "Read one JedForge issue by key, including its full description (TipTap HTML) and hierarchy. search_issues omits descriptions to keep results small.",
+      inputSchema: { issueKey: z.string().describe("Issue key, e.g. JFR-103") },
+    },
+    async ({ issueKey }) => {
+      if (!hasScope(ctx, "search:read")) return errorResult("Missing scope: search:read");
+
+      const membership = await requireIssueMembership(issueKey, ctx);
+      if (!membership) return errorResult(`Issue not found or you are not a member: ${issueKey}`);
+
+      const full = await prisma.issue.findUnique({
+        where: { id: membership.issue.id },
+        include: ISSUE_INCLUDE,
+      });
+      if (!full) return errorResult(`Issue not found or you are not a member: ${issueKey}`);
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return textResult(await withHierarchy(formatIssue(full as any)));
+    }
+  );
+
+  server.registerTool(
     "create_issue",
     {
       title: "Create Issue",
@@ -466,7 +491,7 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
       inputSchema: {
         issueKey: z.string().describe("Issue key, e.g. JFR-103"),
         title: z.string().optional(),
-        description: z.string().optional().describe("Plain text or TipTap HTML"),
+        description: z.string().nullable().optional().describe("Plain text or TipTap HTML; null or an empty string clears it"),
         status: z.string().optional().describe('Status name (e.g. "In Progress") or status ID'),
         priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL", "URGENT"]).optional(),
         assigneeId: z.string().nullable().optional().describe("User ID, or null to unassign"),
@@ -493,7 +518,9 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
       }
 
       if (description !== undefined) {
-        updates.description = sanitizeTipTapHtml(description);
+        // Same normalisation as create_issue: plain text is escaped and wrapped in <p>,
+        // HTML is sanitized. Null or blank clears the field.
+        updates.description = description && description.trim() ? normalizeBody(description) : null;
       }
 
       if (status !== undefined) {

@@ -275,6 +275,9 @@ describe("MCP tools (OAuth bearer)", () => {
     const t = await mcp(w.tokens.a);
     try {
       expect((await t.call("list_comments", { issueKey: w.A.issue.key })).isError).toBeFalsy();
+      const got = JSON.parse(text(await t.call("get_issue", { issueKey: w.A.issue.key }))) as { key: string; description: string | null };
+      expect(got.key).toBe(w.A.issue.key);
+      expect("description" in got).toBe(true);
       expect((await t.call("list_doc_pages", { projectKey: w.keyA })).isError).toBeFalsy();
     } finally { await t.close(); }
   });
@@ -341,6 +344,7 @@ describe("MCP tools (OAuth bearer)", () => {
         ["update_issue", "update_issue", { issueKey: w.A.issue.key, title: "pwn" }],
         ["add_comment", "add_comment", { issueKey: w.A.issue.key, body: "pwn" }],
         ["list_comments", "list_comments", { issueKey: w.A.issue.key }],
+        ["get_issue", "get_issue", { issueKey: w.A.issue.key }],
         ["create_issue", "create_issue", { projectKey: w.keyA, title: "pwn" }],
         ["set_issue_parent (parent in A)", "set_issue_parent", { issueKey: w.B.issue.key, parentIssueKey: w.A.issue.key }],
         ["set_issue_parent (child in A)", "set_issue_parent", { issueKey: w.A.issue.key, parentIssueKey: null }],
