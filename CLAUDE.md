@@ -15,6 +15,10 @@
 
 **If `tsc --noEmit` fails with "Cannot find module" for a route you just deleted** — run `rm -rf .next/types` and re-run. The generated dir is rebuilt by the next `next build`/`next dev`. (Corrected 2026-09-24: the older advice here was to delete `.next/types/app/api/<path>/`, which does **not** clear it — the dangling reference lives in `.next/types/validator.ts`, so tsc keeps failing until the whole `types` dir goes.)
 
+**If `tsc --noEmit` reports hundreds of "has no exported member" errors from `@prisma/client`** — the Prisma client simply isn't generated in this checkout (seen 2026-12-03); run `npx prisma generate` and re-run. `node scripts/audit-gate.mjs` cannot run on Windows (`spawnSync npm ENOENT`); read the advisory from the CI log (`gh run view <id> --log-failed`) or `npm audit --omit=dev`. A new transitive advisory is fixed lockfile-only with `npm update <pkg>` in its own PR (cross-spawn, PR 176).
+
+**A fresh PR can sit with zero checks and no workflow runs** (2026-12-03, PR 175: ~9 min, `BLOCKED`, `gh run list --branch` empty); pushing an empty commit started CI immediately.
+
 **`[...new Set()]` spread fails TypeScript (TS2802)** — The project's TypeScript target does not support iterating Sets via spread. Use `Array.from(new Set(...))` instead.
 
 ### Shipping: PR flow — `main` is protected (SECH-102, 2026-09-22)
@@ -47,6 +51,9 @@ If CI fails, fix it through a new PR before ending the session. Do not leave mai
 
 ### End-of-session CLAUDE.md update
 Before closing every session, review what was discovered and update this file. Add only durable facts that will matter in future sessions — environment quirks, schema discoveries, tooling workarounds, corrected URLs. Do not add summaries of completed work.
+
+### End-of-session STATUS.md update
+`docs/STATUS.md` holds the moving state (goal, decisions, next steps); this file holds durable facts. Read STATUS.md at session start. Before closing, update "Where things stand", "Next steps" and "Open questions", add any decisions with date and reason, add one line to "Session log" (keep the last ~10), and bump "Last updated". Keep it under ~150 lines.
 
 ---
 
@@ -178,7 +185,9 @@ Internal API for Claude Code to track work. Full docs in `CLAUDE_API.md`. **Crea
 - **Always use the production URL for issue tracking** — creating issues and posting comments must go to production. Local dev issues are ephemeral and invisible in the real tracker. Use local only when testing the API itself.
 - Auth: `X-Internal-Api-Key: <V1_API_KEY>` on every request. Never commit the key.
 - Post comments as Maximus: `authorId: "cmo365psl000vdrd0p63lirlz"` — **production only**. Maximus does not exist in the local dev DB. For local v1 API calls that require an authorId, use Alice Chen — **look up her id, don't reuse a remembered one**: the seeded cuids differ between local DBs (the old `cmo37pswr…` id gave a bare `500` on `POST /api/v1/issues` on 2026-10-07; this DB had `cmshr2wjj000078vmirb53yfl`, via `psql … select id,email from "User"`).
-- **The `mcp__claude_ai_JedForge__add_comment`/`create_issue`/`update_issue` connector tools cannot post as Maximus** — they authenticate via the JFR-100 OAuth flow bound to Jamie's own account, with no `authorId` override in their schema, so anything posted through them lands under Jamie Edmondson's name. For a Maximus-authored fix-summary comment, always call the production v1 REST API directly (Python `urllib`, see below) instead of the MCP tool.
+- **Which account the JedForge connector tools post as depends on who approved the OAuth sign-in (JFR-100).** They have no `authorId` override. Until 2026-12-03 the connector was bound to Jamie's account, so `add_comment`/`create_issue`/`update_issue` landed under his name; since then it is signed in as `maximus@jedforge.com` and they post as Maximus (verified: a `create_issue` came back with reporter Maximus, and the AIHUB-1 comment shows Maximus). If a connector-posted comment shows the wrong author, the connector was re-authorized under another account — fall back to the production v1 REST API with `authorId` (Python `urllib`, see below).
+- **The MCP connector has `get_issue` (JFR-199, 2026-12-03)** — returns one issue with its full `description`, `parentKey`/`childCount`/`childKeys`; `search_issues` deliberately omits descriptions. A connector must be disconnected and reconnected to pick up a new tool. `update_issue.description` goes through `normalizeBody` (plain text is escaped and wrapped in `<p>`) and accepts `null`/`""` to clear. Scratch issue JFR-200 was used to verify the write/clear path; it is Done.
+- **The `AIHUB` project (AI Hub) is a coordination board for Claude, ChatGPT, Gemini and Milo** — AIHUB-1 is the how-it-works page. Don't take on or change status of an AIHUB issue unless it is assigned to Maximus.
 - **`GET /api/v1/projects` returns `{ projects: [...] }`, not a plain array** — access the list as `data['projects']`, not `data` directly.
 - **The v1 API cannot set an issue's parent** — `POST`/`PATCH /api/v1/issues` ignore `parentId` (checked 2026-10-02, JFR-167 breakdown). To parent children to an Epic, create them via v1 (so they're authored as Maximus) and then link with the `mcp__claude_ai_JedForge__set_issue_parent` connector tool, which only links and posts nothing under Jamie's name.
 - `statusId` accepts a cuid, a human name (`"Done"`), or a category key (`"DONE"`) — all three forms work. **The JFR project's statuses are `Backlog`, `Ready`, `In Progress` and `Done`** (`Ready` appeared by 2026-10-07; it was absent on 2026-10-05) — there is no "Verification"/"In Review" (the **SECH** project does have `Backlog` and a `Verification` status, `IN_PROGRESS` category; its cuid is `cmsqfppxf000xymboosres8gp`; `PATCH {"statusId":"Done"}` works there too); an unknown name returns a bare `400` with no message, so go straight to `Done` when the user says to close it. **"Next ready issue" is `GET /api/v1/issues?projectId=<JFR cuid>&status=Ready`** (status by name works, `projectId` is required alongside it); move it to `In Progress` when starting. JFR cuid: `cmouj659w0001pypck86hd56i`.
