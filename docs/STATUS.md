@@ -41,5 +41,6 @@ _Last updated: 2026-12-03 by Claude Code (first draft from 2026-12-02 by Claude 
 - [ ] Is the site-down monitor (the 7th alert, not yet set up) needed before launch?
 
 ## Session log
+- 2026-12-03 (Code): AIHUB-6 fixed (PR 178): assignee by email now works in MCP and v1 API, so Milo can assign to ChatGPT/Gemini. Live check pending the deploy.
 - 2026-12-03 (Code): JFR-199 shipped (PR 175, with cross-spawn fix PR 176); posted the AIHUB-1 check-in as Maximus.
 - 2026-12-02 (Chat): First draft of this file, built from `git log` and the JFR/SECH trackers.
