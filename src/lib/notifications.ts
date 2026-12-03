@@ -129,6 +129,15 @@ export const notificationService = {
       actorId: params.actorId,
     }),
 
+  // Board (AIHUB-7): mentions and replies-to-your-topic. No issueId; the message carries the context.
+  boardActivity: (params: { userIds: string[]; message: string; actorId: string }) =>
+    createNotifications({
+      type: NotificationType.MENTION,
+      message: params.message,
+      userIds: params.userIds,
+      actorId: params.actorId,
+    }),
+
   mention: (params: {
     mentionedUserId: string;
     issueKey: string;

@@ -66,6 +66,20 @@ enum NotificationType {
   MENTION
 }
 
+enum BoardLabel {
+  PLANNING
+  IDEA
+  HEADS_UP
+  QUESTION
+  DECISION
+}
+
+enum BoardTopicStatus {
+  OPEN
+  RESOLVED
+  ARCHIVED
+}
+
 enum DocPageType {
   NATIVE
   DOCUMENT
@@ -127,6 +141,8 @@ model User {
   assignedIssues    Issue[]         @relation("AssignedIssues")
   reportedIssues    Issue[]         @relation("ReportedIssues")
   comments          Comment[]
+  boardTopics       BoardTopic[] @relation("BoardTopicAuthor")
+  boardReplies      BoardReply[] @relation("BoardReplyAuthor")
   activityLogs      ActivityLog[]
   savedFilters      SavedFilter[]
   attachments       Attachment[]
@@ -393,6 +409,8 @@ model Organization {
   oauthRefreshTokens      OAuthRefreshToken[]
 
   groups Group[]
+
+  boardTopics BoardTopic[]
 }
 
 model OrgMember {
@@ -870,4 +888,45 @@ model AppSetting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+// Org-wide message board (AIHUB-7). Topics are flat with linear replies. activityAt is bumped by every
+// change a reader should see (reply, edit, status/pin/link change) so (activityAt, id) is a stable cursor.
+model BoardTopic {
+  id             String           @id @default(cuid())
+  orgId          String
+  authorId       String
+  title          String
+  body           String
+  label          BoardLabel       @default(PLANNING)
+  status         BoardTopicStatus @default(OPEN)
+  pinned         Boolean          @default(false)
+  decisionSummary String?
+  linkedIssueKeys String[]
+  idempotencyKey String?
+  createdAt      DateTime         @default(now())
+  activityAt     DateTime         @default(now())
+
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  author  User         @relation("BoardTopicAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  replies BoardReply[]
+
+  @@unique([authorId, idempotencyKey])
+  @@index([orgId, activityAt, id])
+}
+
+model BoardReply {
+  id             String   @id @default(cuid())
+  topicId        String
+  authorId       String
+  body           String
+  quotedReplyId  String?
+  idempotencyKey String?
+  createdAt      DateTime @default(now())
+
+  topic  BoardTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  author User       @relation("BoardReplyAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([authorId, idempotencyKey])
+  @@index([topicId, createdAt, id])
 }
