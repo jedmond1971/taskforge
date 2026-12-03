@@ -1,3 +1,4 @@
+import { resolveProjectAssignee } from "@/lib/assignee";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -494,7 +495,7 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
         description: z.string().nullable().optional().describe("Plain text or TipTap HTML; null or an empty string clears it"),
         status: z.string().optional().describe('Status name (e.g. "In Progress") or status ID'),
         priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL", "URGENT"]).optional(),
-        assigneeId: z.string().nullable().optional().describe("User ID, or null to unassign"),
+        assigneeId: z.string().nullable().optional().describe("User ID or email address of a project member, or null to unassign"),
         labels: z.array(z.string()).optional(),
         dueDate: z.string().nullable().optional().describe("ISO date string, or null to clear"),
         parentIssueKey: z.string().nullable().optional().describe("Issue key to set as parent, or null to remove the parent"),
@@ -544,12 +545,12 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
 
       if (assigneeId !== undefined) {
         if (assigneeId !== null) {
-          const assigneeMember = await prisma.projectMember.findUnique({
-            where: { userId_projectId: { userId: assigneeId, projectId: issue.projectId } },
-          });
-          if (!assigneeMember) return errorResult("Assignee is not a member of this project");
+          const resolved = await resolveProjectAssignee(assigneeId, issue.projectId);
+          if (!resolved.ok) return errorResult(resolved.error);
+          updates.assigneeId = resolved.userId;
+        } else {
+          updates.assigneeId = null;
         }
-        updates.assigneeId = assigneeId;
       }
 
       if (labels !== undefined) {
