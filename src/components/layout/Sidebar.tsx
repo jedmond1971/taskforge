@@ -9,6 +9,7 @@ import {
   FolderKanban,
   FolderX,
   Search,
+  MessagesSquare,
   BookOpen,
   ShieldCheck,
   LogOut,
@@ -35,6 +36,7 @@ import {
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard, group: "Workspace" },
   { href: "/search", label: "Search", icon: Search, group: "Workspace" },
+  { href: "/message-board", label: "Message board", icon: MessagesSquare, group: "Workspace" },
   { href: "/docs", label: "Docs", icon: BookOpen, group: "Project" },
 ];
 

@@ -82,6 +82,8 @@ Every project belongs to exactly one organization, and every user-to-project rel
 
 **`CustomFieldValue` has `updatedAt` but no `createdAt`** — the model uses `@updatedAt` (auto-managed by Prisma) but has no `createdAt` field. Direct psql inserts must include `"updatedAt"` explicitly (use `now()`); omitting it causes a not-null violation.
 
+**A cloud session has no Docker, so no `taskforge-db` (2026-12-03, AIHUB-7)** — use the Postgres 16 binaries already installed: as the `postgres` user, `initdb -D /tmp/pgdata/data -A trust` then `pg_ctl ... -o '-p 5433 -k /tmp' start` (the data dir must be owned by `postgres`; the scratchpad is not), `createdb taskforge`, write a `.env` (`DATABASE_URL=postgresql://postgres:postgres@localhost:5433/taskforge`, `AUTH_SECRET`, `V1_API_KEY`), `npm ci`, `npx prisma migrate deploy`, `npx prisma db seed`. **`prisma migrate dev --create-only` writes unrelated drift into the migration** (drops the hand-made partial unique indexes and two FKs); hand-trim the SQL to only your tables and re-apply on a fresh DB. `next dev` also writes an untracked `AGENTS.md` — delete it, don't commit it.
+
 **`ApiKey.createdById` uses `ON DELETE RESTRICT`** — you cannot delete a `User` who has created API keys; the FK violation will abort the delete. Any future admin user-deletion action must revoke (set `revokedAt`) or reassign all `ApiKey` rows for that user first.
 
 **Non-goals (do not implement without a separate product decision):**
@@ -388,4 +390,5 @@ OAuth 2.1 authorization server + MCP server backing the Claude.ai custom connect
 - .context-docs/authz-matrix.md — every route handler and server action: auth mechanism, tenant scope, minimum role; audit findings (SECH-85)
 - .context-docs/external-api.md — external v1 API auth guard, org isolation, helpers
 - .context-docs/mcp.md — MCP OAuth authorization server + Streamable HTTP server (JFR-100 B1/B2); refresh-token family revocation and why reuse != the concurrent-claim race (SECH-109); SH-021 token verification matrix (scenario → test)
+- .context-docs/message-board.md — org message board (AIHUB-7): Topic/Reply model, cursor + idempotency rules, who may change a topic, mention notifications, MCP tools and why they reuse `comments:*` scopes
 - .context-docs/self-hosting.md — Proxmox self-hosted deployment (JFR-198): VM layout, compose stack, `S3_PUBLIC_ENDPOINT` / `TRUSTED_PROXY=cloudflare` / `S3_FORCE_PATH_STYLE`, bootstrap + pull-based deploy, backups, why Garage not MinIO. Migration plan: `proxmox-migration-plan.md`

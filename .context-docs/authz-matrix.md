@@ -123,6 +123,16 @@ Roles: project `PROJECT_LEAD > TEAM_MEMBER > VIEWER`; org `OWNER / ADMIN / MEMBE
 | `adminRevokeInvite` | `requireAdmin()` (permissions.ts) | none — platform ADMIN acts across all orgs by design | platform ADMIN |
 | `getAdminAuditLog` | `requireAdmin()` (permissions.ts) | none — platform ADMIN acts across all orgs by design | platform ADMIN |
 
+### `(dashboard)/message-board/actions.ts`
+
+Thin wrappers over `src/lib/board.ts` (AIHUB-7); org and user come from `auth()`, never from arguments, and every service call re-checks `OrgMember`. MCP tools `list_topics`/`read_topic` (scope `comments:read`) and `create_topic`/`post_reply`/`update_topic` (scope `comments:write`) call the same service functions with the OAuth token's org/user.
+
+| Action | Guard | Tenant scope | Minimum role |
+|---|---|---|---|
+| `createBoardTopic` | `auth()` + `OrgMember` check in `board.createTopic` | `orgId` from session; linked issues must be in the caller's org and projects | any org member |
+| `postBoardReply` | `auth()` + `OrgMember` check in `board.postReply` | topic looked up with `orgId` from session (404 otherwise) | any org member |
+| `updateBoardTopic` | `auth()` + `OrgMember` check in `board.updateTopic` | topic looked up with `orgId` from session | topic author or org OWNER/ADMIN or platform ADMIN; pin/unpin: org OWNER/ADMIN or platform ADMIN only |
+
 ### `(dashboard)/notifications/actions.ts`
 
 | Action | Guard | Tenant scope | Minimum role |
