@@ -19,6 +19,8 @@
 
 **A fresh PR can sit with zero checks and no workflow runs** (2026-12-03, PR 175: ~9 min, `BLOCKED`, `gh run list --branch` empty); pushing an empty commit started CI immediately.
 
+**A new high advisory (dompurify GHSA-hrxw-jjj6-2g2j, 2026-12-04) failed `Dependency audit` on an unrelated PR** — fixed lockfile-only with `npm update dompurify` (it sits under `isomorphic-dompurify`) in its own PR 182, then `git merge origin/main` into the blocked branch. **The pull-based deploy lags a merge by ~15 min** because `jedforge-deploy.timer` waits for the push CI on the merge SHA before building; check `.deployed-sha` rather than assuming it failed.
+
 **`[...new Set()]` spread fails TypeScript (TS2802)** — The project's TypeScript target does not support iterating Sets via spread. Use `Array.from(new Set(...))` instead.
 
 ### Shipping: PR flow — `main` is protected (SECH-102, 2026-09-22)
@@ -139,6 +141,8 @@ See `.context-docs/rich-text.md` for TipTap packages, storage format, and empty-
 **No `next/image` usage anywhere in this codebase** — every image (auth page logos, sidebar wordmark/glyph, mobile top bar logo) is a plain `<img>` tag, which is why `npm run lint` already reports several pre-existing `@next/next/no-img-element` warnings. Adding more plain `<img>` tags for logo/icon-style assets, consistent with this existing pattern, will add further warnings of the same type — that's expected and not a "new warning" regression in the sense the pre-commit checklist means to guard against. It would be a real inconsistency to introduce `next/image` in only one spot.
 
 **Chaining a `dark:` variant with a responsive variant on one element (e.g. `lg:dark:block`) has unverified/ambiguous win-order against a sibling `dark:hidden` class in this project's Tailwind v4 setup** — avoid it. Prefer nesting: wrap theme-scoped content in an outer `dark:hidden` / `hidden dark:block` container first, then apply only the single remaining variant (e.g. `lg:block`) to elements inside it. Used for the collapsed-sidebar wordmark→glyph swap in `Sidebar.tsx`.
+
+**Full-height layouts use `h-dvh`, never `h-screen` (JFR-201, 2026-12-04)** — `h-screen` is `100vh`, which on iPhone Safari is taller than the visible area, so the bottom of a full-height column (the sidebar's user menu) sat under the browser toolbar and was unreachable. `DashboardShell` and `Sidebar` use `h-dvh`, and `src/app/layout.tsx` exports `viewport` with `viewportFit: "cover"` so the `env(safe-area-inset-bottom)` padding on the sidebar user section resolves. Jamie confirmed the fix on a real iPhone; the desktop browser pane can't reproduce it. The auth layout and `not-found` still use `min-h-screen` (harmless, they scroll).
 
 **Desktop-only, localStorage-persisted UI preferences must hide content via breakpoint-scoped CSS, not JS unmounting** — e.g. `collapsed && "lg:hidden"`, never `{!collapsed && ...}`. A stale `true` value restored from `localStorage` on a mobile device would otherwise unmount content that the mobile layout still needs, since the desktop preference has no business affecting a breakpoint it was never set at. Established with the sidebar collapse feature (`Sidebar.tsx` / `DashboardShell.tsx`, JFR-101) — apply the same rule to any future desktop-only persisted toggle.
 
