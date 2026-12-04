@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { SessionProvider } from "@/components/providers/session-provider";
@@ -16,6 +16,14 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
   display: "swap",
 });
+
+// viewport-fit=cover makes env(safe-area-inset-*) resolve on iPhone, which the
+// sidebar's user section relies on to clear the home indicator (JFR-201).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "JedForge",
