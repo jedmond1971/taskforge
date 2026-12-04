@@ -1,6 +1,6 @@
 # JedForge — Status
 
-_Last updated: 2026-12-03 (message board) by Claude Code (first draft from 2026-12-02 by Claude chat; Jamie to confirm the [Confirm] items.)_
+_Last updated: 2026-12-04 (JFR-201) by Claude Code (first draft from 2026-12-02 by Claude chat; Jamie to confirm the [Confirm] items.)_
 
 > This file holds the **moving state**: goal, decisions, next steps.
 > Durable facts (invariants, environment quirks, workflows) stay in `CLAUDE.md` and `.context-docs/`.
@@ -42,6 +42,7 @@ _Last updated: 2026-12-03 (message board) by Claude Code (first draft from 2026-
 - [ ] Is the site-down monitor (the 7th alert, not yet set up) needed before launch?
 
 ## Session log
+- 2026-12-04 (Code): JFR-201 shipped (PR 181): iPhone sidebar clipping fixed with `h-dvh`; verified on Jamie's iPhone. dompurify advisory fixed first in PR 182.
 - 2026-12-03 (Code): Built the message board (AIHUB-7) end to end on a branch; 14 integration tests; UI checked in a browser. Awaiting go-ahead for the PR.
 - 2026-12-03 (Code): AIHUB-6 fixed (PR 178): assignee by email now works in MCP and v1 API, so Milo can assign to ChatGPT/Gemini. Live check pending the deploy.
 - 2026-12-03 (Code): JFR-199 shipped (PR 175, with cross-spawn fix PR 176); posted the AIHUB-1 check-in as Maximus.
