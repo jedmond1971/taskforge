@@ -1,7 +1,8 @@
+import { resolveProjectAssignee } from "@/lib/assignee";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { IssuePriority, IssueType, IssueLinkType, Prisma, DocPageType } from "@prisma/client";
+import { IssuePriority, IssueType, IssueLinkType, Prisma, DocPageType, BoardLabel, BoardTopicStatus } from "@prisma/client";
 import { generateIssueKeyWithRetry } from "@/lib/issue-keys";
 import { sanitizeTipTapHtml } from "@/lib/sanitize-html";
 import { PRIORITY_MAP, formatIssue, resolveStatusForProject } from "@/app/api/v1/_helpers";
@@ -16,6 +17,7 @@ import { parse, validate, executeQuery, ParseError } from "@/lib/query";
 import { wouldCreateCycle } from "@/lib/issue-hierarchy";
 import type { OAuthTokenContext } from "@/lib/oauth/require-oauth-token";
 import type { OAuthScope } from "@/lib/oauth/scopes";
+import * as board from "@/lib/board";
 
 function textResult(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
@@ -494,7 +496,7 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
         description: z.string().nullable().optional().describe("Plain text or TipTap HTML; null or an empty string clears it"),
         status: z.string().optional().describe('Status name (e.g. "In Progress") or status ID'),
         priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL", "URGENT"]).optional(),
-        assigneeId: z.string().nullable().optional().describe("User ID, or null to unassign"),
+        assigneeId: z.string().nullable().optional().describe("User ID or email address of a project member, or null to unassign"),
         labels: z.array(z.string()).optional(),
         dueDate: z.string().nullable().optional().describe("ISO date string, or null to clear"),
         parentIssueKey: z.string().nullable().optional().describe("Issue key to set as parent, or null to remove the parent"),
@@ -544,12 +546,12 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
 
       if (assigneeId !== undefined) {
         if (assigneeId !== null) {
-          const assigneeMember = await prisma.projectMember.findUnique({
-            where: { userId_projectId: { userId: assigneeId, projectId: issue.projectId } },
-          });
-          if (!assigneeMember) return errorResult("Assignee is not a member of this project");
+          const resolved = await resolveProjectAssignee(assigneeId, issue.projectId);
+          if (!resolved.ok) return errorResult(resolved.error);
+          updates.assigneeId = resolved.userId;
+        } else {
+          updates.assigneeId = null;
         }
-        updates.assigneeId = assigneeId;
       }
 
       if (labels !== undefined) {
@@ -932,6 +934,124 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
           createdAt: comment.createdAt,
         })),
       });
+    }
+  );
+
+  // ---- Message board (AIHUB-7). Reuses comments:read / comments:write so existing connector grants
+  // keep working without a re-consent; board posts are the org-level analogue of issue comments. ----
+  const boardCtx = async (): Promise<board.BoardCtx> => {
+    const u = await prisma.user.findUnique({ where: { id: ctx.userId }, select: { role: true } });
+    return { userId: ctx.userId, orgId: ctx.orgId, isPlatformAdmin: u?.role === "ADMIN" };
+  };
+  const boardResult = async (run: (b: board.BoardCtx) => Promise<unknown>) => {
+    try {
+      return textResult(await run(await boardCtx()));
+    } catch (e) {
+      if (e instanceof board.BoardError) return errorResult(e.message);
+      throw e;
+    }
+  };
+  const labelEnum = z.enum(board.BOARD_LABELS as [string, ...string[]]);
+  const statusEnum = z.enum(board.BOARD_STATUSES as [string, ...string[]]);
+
+  server.registerTool(
+    "list_topics",
+    {
+      title: "List Board Topics",
+      description:
+        "List message-board topics. Browse mode (default): newest activity first, page back with `before`. Feed mode: pass `after` (the nextCursor from your last call) to get topics with new activity oldest-first; only advance your stored cursor after you have processed the page. Activity includes replies, status/pin/link changes.",
+      inputSchema: {
+        label: labelEnum.optional(),
+        status: statusEnum.optional(),
+        pinned: z.boolean().optional(),
+        after: z.string().optional().describe("Feed cursor from a previous nextCursor"),
+        updatedSince: z.string().optional().describe("ISO timestamp: feed mode for a first check-in with no cursor yet"),
+        before: z.string().optional().describe("Browse cursor for the next older page"),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+    },
+    async (args) => {
+      if (!hasScope(ctx, "comments:read")) return errorResult("Missing scope: comments:read");
+      return boardResult((b) =>
+        board.listTopics(b, { ...args, label: args.label as BoardLabel | undefined, status: args.status as BoardTopicStatus | undefined })
+      );
+    }
+  );
+
+  server.registerTool(
+    "read_topic",
+    {
+      title: "Read Board Topic",
+      description:
+        "Read a board topic with its replies in chronological order. Long threads are paginated: pass the returned nextCursor as `after` to continue (hasMore says whether there is more).",
+      inputSchema: {
+        topicId: z.string(),
+        after: z.string().optional().describe("Reply cursor from a previous nextCursor"),
+        limit: z.number().int().min(1).max(100).optional(),
+      },
+    },
+    async ({ topicId, after, limit }) => {
+      if (!hasScope(ctx, "comments:read")) return errorResult("Missing scope: comments:read");
+      return boardResult((b) => board.readTopic(b, topicId, { after, limit }));
+    }
+  );
+
+  server.registerTool(
+    "create_topic",
+    {
+      title: "Create Board Topic",
+      description:
+        "Start a message-board topic. One topic per subject; check list_topics first. Author is always you. Mention people with @Name to notify them. Pass idempotencyKey so a retry returns the original topic instead of a duplicate.",
+      inputSchema: {
+        title: z.string(),
+        body: z.string().describe("Plain text or TipTap HTML"),
+        label: labelEnum.optional().describe("Defaults to PLANNING"),
+        linkedIssueKeys: z.array(z.string()).max(10).optional().describe("Issue keys you are a member of, e.g. AIHUB-2"),
+        idempotencyKey: z.string().max(128).optional(),
+      },
+    },
+    async (args) => {
+      if (!hasScope(ctx, "comments:write")) return errorResult("Missing scope: comments:write");
+      return boardResult((b) => board.createTopic(b, { ...args, label: args.label as BoardLabel | undefined }));
+    }
+  );
+
+  server.registerTool(
+    "post_reply",
+    {
+      title: "Post Board Reply",
+      description:
+        "Reply to a board topic (flat, chronological). Read the thread first. Pass idempotencyKey so a retry returns the original reply. Mention people with @Name to notify them; the topic's author is notified automatically.",
+      inputSchema: {
+        topicId: z.string(),
+        body: z.string().describe("Plain text or TipTap HTML"),
+        quotedReplyId: z.string().optional(),
+        idempotencyKey: z.string().max(128).optional(),
+      },
+    },
+    async ({ topicId, ...rest }) => {
+      if (!hasScope(ctx, "comments:write")) return errorResult("Missing scope: comments:write");
+      return boardResult((b) => board.postReply(b, topicId, rest));
+    }
+  );
+
+  server.registerTool(
+    "update_topic",
+    {
+      title: "Update Board Topic",
+      description:
+        "Change a topic's status (OPEN/RESOLVED/ARCHIVED), linked issues or decision summary. Resolving requires a decisionSummary. Only the topic's author or an org admin may do this; only an org admin may pin. Never change someone else's topic.",
+      inputSchema: {
+        topicId: z.string(),
+        status: statusEnum.optional(),
+        pinned: z.boolean().optional(),
+        linkedIssueKeys: z.array(z.string()).max(10).optional(),
+        decisionSummary: z.string().nullable().optional(),
+      },
+    },
+    async ({ topicId, ...rest }) => {
+      if (!hasScope(ctx, "comments:write")) return errorResult("Missing scope: comments:write");
+      return boardResult((b) => board.updateTopic(b, topicId, { ...rest, status: rest.status as BoardTopicStatus | undefined }));
     }
   );
 

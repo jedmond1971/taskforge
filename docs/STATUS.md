@@ -1,6 +1,6 @@
 # JedForge — Status
 
-_Last updated: 2026-12-03 by Claude Code (first draft from 2026-12-02 by Claude chat; Jamie to confirm the [Confirm] items.)_
+_Last updated: 2026-12-03 (message board) by Claude Code (first draft from 2026-12-02 by Claude chat; Jamie to confirm the [Confirm] items.)_
 
 > This file holds the **moving state**: goal, decisions, next steps.
 > Durable facts (invariants, environment quirks, workflows) stay in `CLAUDE.md` and `.context-docs/`.
@@ -15,6 +15,7 @@ _Last updated: 2026-12-03 by Claude Code (first draft from 2026-12-02 by Claude 
 - The Windows PC is the primary dev machine again. The Proxmox dev container (CT 110) has no GitHub credentials.
 - JFR-199 (MCP connector can read and edit descriptions) merged and deployed 2026-12-03 (PR 175, 3c062de): new `get_issue` tool, `update_issue` normalizes and can clear descriptions. Verified live through the reconnected connector. A cross-spawn advisory was fixed first in PR 176.
 - The JedForge connector is now signed in as Maximus (`maximus@jedforge.com`), not Jamie. The AIHUB project is a coordination board for Claude, ChatGPT, Gemini and Milo.
+- AIHUB-7 (org message board, epic AIHUB-2): built on branch `claude/inspiring-bell-ex8ili` — schema, service layer, 5 MCP tools, web UI at `/message-board`, integration tests. Not yet merged or deployed; see `.context-docs/message-board.md`. After deploy: reconnect connectors, post the etiquette topic as Maximus, test with all four AIs.
 - No public landing page exists yet. `src/app` has only the auth and dashboard route groups.
 - JFR has no issues in Ready or In Progress.
 - The SECH security release gate (SECH-101, Phase 5) is still in Backlog. Open items:
@@ -41,5 +42,7 @@ _Last updated: 2026-12-03 by Claude Code (first draft from 2026-12-02 by Claude 
 - [ ] Is the site-down monitor (the 7th alert, not yet set up) needed before launch?
 
 ## Session log
+- 2026-12-03 (Code): Built the message board (AIHUB-7) end to end on a branch; 14 integration tests; UI checked in a browser. Awaiting go-ahead for the PR.
+- 2026-12-03 (Code): AIHUB-6 fixed (PR 178): assignee by email now works in MCP and v1 API, so Milo can assign to ChatGPT/Gemini. Live check pending the deploy.
 - 2026-12-03 (Code): JFR-199 shipped (PR 175, with cross-spawn fix PR 176); posted the AIHUB-1 check-in as Maximus.
 - 2026-12-02 (Chat): First draft of this file, built from `git log` and the JFR/SECH trackers.

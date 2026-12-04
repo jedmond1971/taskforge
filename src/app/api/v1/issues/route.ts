@@ -1,3 +1,4 @@
+import { resolveProjectAssignee } from "@/lib/assignee";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { generateIssueKeyWithRetry } from "@/lib/issue-keys";
@@ -140,16 +141,13 @@ export async function POST(request: NextRequest) {
       resolvedReporterId = firstMember.userId;
     }
 
+    let resolvedAssigneeId: string | null = null;
     if (assigneeId && typeof assigneeId === "string") {
-      const assigneeMember = await prisma.projectMember.findUnique({
-        where: { userId_projectId: { userId: assigneeId, projectId } },
-      });
-      if (!assigneeMember) {
-        return NextResponse.json(
-          { error: "Assignee is not a member of this project" },
-          { status: 400 }
-        );
+      const resolved = await resolveProjectAssignee(assigneeId, projectId);
+      if (!resolved.ok) {
+        return NextResponse.json({ error: resolved.error }, { status: 400 });
       }
+      resolvedAssigneeId = resolved.userId;
     }
 
     let issue: Awaited<ReturnType<typeof prisma.issue.create>> | undefined;
@@ -168,7 +166,7 @@ export async function POST(request: NextRequest) {
               statusId: resolvedStatusId,
               priority: resolvedPriority,
               type: resolvedType,
-              assigneeId: typeof assigneeId === "string" ? assigneeId : null,
+              assigneeId: resolvedAssigneeId,
               reporterId: resolvedReporterId,
               labels: [],
               position,
