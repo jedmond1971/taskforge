@@ -64,7 +64,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <PageTitleProvider>
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="flex h-dvh bg-background overflow-hidden">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div

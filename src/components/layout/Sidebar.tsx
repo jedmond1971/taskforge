@@ -64,7 +64,7 @@ export function Sidebar({ onClose, collapsed, onToggleCollapse }: SidebarProps) 
   return (
     <div
       className={cn(
-        "flex flex-col w-64 bg-sidebar border-r border-sidebar-border h-screen transition-[width] duration-300",
+        "flex flex-col w-64 bg-sidebar border-r border-sidebar-border h-dvh transition-[width] duration-300",
         collapsed && "lg:w-16"
       )}
     >
