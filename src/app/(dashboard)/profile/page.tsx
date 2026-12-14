@@ -98,7 +98,7 @@ export default async function ProfilePage() {
           <ul className="divide-y divide-border-soft">
             {user.projectMembers.map((m) => (
               <li key={m.project.key} className="flex items-center justify-between gap-3 py-2 text-sm">
-                <Link href={`/projects/${m.project.key}`} className="min-w-0 truncate text-foreground hover:underline">
+                <Link href={`/projects/${m.project.key}/board`} className="min-w-0 truncate text-foreground hover:underline">
                   {m.project.name}
                   <MonoMeta className="ml-2">{m.project.key}</MonoMeta>
                   {m.project.isClosed && <MonoMeta className="ml-2">Closed</MonoMeta>}

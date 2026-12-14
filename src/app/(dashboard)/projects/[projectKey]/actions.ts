@@ -21,6 +21,7 @@ import { deleteObject, deleteObjectsWithPrefix } from "@/lib/s3";
 import { lockProjectForPositionWrite, nextPositionInStatus } from "@/lib/issue-position";
 import { wouldCreateCycle } from "@/lib/issue-hierarchy";
 import { logError } from "@/lib/security-events";
+import { toActivityValue } from "@/lib/activity-format";
 
 // Helper: verify user is a project member, returns { userId, projectId }.
 // Delegates to requireProjectRole (any role passes) so closed-project and
@@ -254,8 +255,8 @@ export async function updateIssue(
     if (typedField in updates && updates[typedField] !== undefined) {
       const oldRaw = existing[typedField as keyof typeof existing];
       const newRaw = updates[typedField];
-      const oldValue = Array.isArray(oldRaw) ? (oldRaw as string[]).join(", ") : String(oldRaw ?? "");
-      const newValue = Array.isArray(newRaw) ? (newRaw as string[]).join(", ") : String(newRaw ?? "");
+      const oldValue = toActivityValue(oldRaw);
+      const newValue = toActivityValue(newRaw);
       if (oldValue !== newValue) {
         await logActivity({
           issueId,
@@ -461,7 +462,7 @@ export async function bulkUpdateIssueFields(
       const newTime = updates.dueDate ? updates.dueDate.getTime() : null;
       if (oldTime !== newTime) {
         updateData.dueDate = updates.dueDate;
-        activityEntries.push({ field: "due date", oldValue: String(issue.dueDate ?? ""), newValue: String(updates.dueDate ?? "") });
+        activityEntries.push({ field: "due date", oldValue: toActivityValue(issue.dueDate), newValue: toActivityValue(updates.dueDate) });
         hasChange = true;
       }
     }

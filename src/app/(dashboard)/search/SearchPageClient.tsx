@@ -45,6 +45,9 @@ export function SearchPageClient({
   const [results, setResults] = useState<QueryResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [currentQuery, setCurrentQuery] = useState("");
+  // Bumped when a quick/saved filter runs, remounting QueryBar so its box shows
+  // the filter's query (it only reads defaultQuery on mount) — JFR-202.
+  const [filterRun, setFilterRun] = useState(0);
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [filterName, setFilterName] = useState("");
   const [filterIsGlobal, setFilterIsGlobal] = useState(false);
@@ -79,6 +82,7 @@ export function SearchPageClient({
   const handleRunFilter = useCallback(
     (query: string) => {
       setCurrentQuery(query);
+      setFilterRun((n) => n + 1);
       handleExecute(query);
     },
     [handleExecute]
@@ -154,6 +158,7 @@ export function SearchPageClient({
         {/* Main content */}
         <div className="space-y-4">
           <QueryBar
+            key={filterRun}
             onExecute={handleExecute}
             onSave={handleOpenSaveDialog}
             defaultQuery={currentQuery}

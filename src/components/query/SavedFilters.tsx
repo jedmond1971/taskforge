@@ -31,7 +31,7 @@ interface SavedFiltersProps {
 const quickFilters = [
   {
     name: "My Open Issues",
-    query: 'assignee = currentUser() AND status != "DONE"',
+    query: 'assignee = currentUser() AND statusCategory != "DONE"',
   },
   {
     name: "Recently Updated",
@@ -39,11 +39,11 @@ const quickFilters = [
   },
   {
     name: "High Priority",
-    query: 'priority IN ("CRITICAL", "HIGH") AND status != "DONE"',
+    query: 'priority IN ("CRITICAL", "HIGH") AND statusCategory != "DONE"',
   },
   {
     name: "Unassigned",
-    query: 'assignee = EMPTY AND status != "DONE"',
+    query: 'assignee = EMPTY AND statusCategory != "DONE"',
   },
 ];
 

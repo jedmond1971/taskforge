@@ -228,7 +228,7 @@ export function CommandPalette() {
           items: hits.projects.map((p) => ({
             type: "result",
             id: "",
-            recent: { kind: "project", title: p.name, subtitle: p.key, href: `/projects/${p.key}` },
+            recent: { kind: "project", title: p.name, subtitle: p.key, href: `/projects/${p.key}/board` },
           })),
         });
       }

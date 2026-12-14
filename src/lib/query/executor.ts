@@ -229,6 +229,18 @@ async function buildNodeWhere(
           return {};
         }
 
+        case "statusCategory": {
+          if (operator === "IN" || operator === "NOT IN") {
+            const categories = resolveStringValues(value).map((v) => v.toUpperCase() as StatusCategory);
+            const clause = { projectStatus: { category: { in: categories } } };
+            return operator === "NOT IN" ? { NOT: clause } : clause;
+          }
+          const category = resolveStringValue(value).toUpperCase() as StatusCategory;
+          if (operator === "=") return { projectStatus: { category } };
+          if (operator === "!=") return { NOT: { projectStatus: { category } } };
+          return {};
+        }
+
         case "priority":
         case "type":
           return buildEnumComparison(field, operator, value);

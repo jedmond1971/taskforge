@@ -6,6 +6,7 @@ import { canEditIssues, getUserGrants } from "@/lib/permissions";
 import { notificationService } from "@/lib/notifications";
 import { sanitizeTipTapHtml } from "@/lib/sanitize-html";
 import { logError } from "@/lib/security-events";
+import { toActivityValue } from "@/lib/activity-format";
 
 export async function PATCH(request: NextRequest, props: { params: Promise<{ issueId: string }> }) {
   const params = await props.params;
@@ -78,8 +79,8 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ iss
     for (const field of Object.keys(updates)) {
       const oldRaw = issue[field as keyof typeof issue];
       const newRaw = updates[field];
-      const oldValue = Array.isArray(oldRaw) ? (oldRaw as string[]).join(", ") : String(oldRaw ?? "");
-      const newValue = Array.isArray(newRaw) ? (newRaw as string[]).join(", ") : String(newRaw ?? "");
+      const oldValue = toActivityValue(oldRaw);
+      const newValue = toActivityValue(newRaw);
       if (oldValue !== newValue) {
         logs.push({ issueId: issue.id, userId: session.user.id, action: "updated", field, oldValue, newValue });
       }

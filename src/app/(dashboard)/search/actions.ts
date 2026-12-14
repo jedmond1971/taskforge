@@ -95,6 +95,7 @@ export async function getAutocompleteSuggestions(
 
   const allFields = [
     "status",
+    "statusCategory",
     "priority",
     "type",
     "assignee",
@@ -189,6 +190,8 @@ async function getValueSuggestions(
       });
       return statuses.map((s) => `"${s.name}"`);
     }
+    case "statuscategory":
+      return ['"TODO"', '"IN_PROGRESS"', '"DONE"'];
     case "priority":
       return ['"CRITICAL"', '"HIGH"', '"MEDIUM"', '"LOW"'];
     case "type":

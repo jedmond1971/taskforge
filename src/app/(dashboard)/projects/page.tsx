@@ -39,7 +39,7 @@ export default async function ProjectsPage() {
         {projects.map((project) => {
           const myRole = project.members[0]?.role;
           return (
-            <Link key={project.id} href={`/projects/${project.key}`}>
+            <Link key={project.id} href={`/projects/${project.key}/board`}>
               <div className="bg-surface rounded-lg p-5 h-full shadow-[var(--shadow-panel)] hover:shadow-[var(--shadow-overlay)] hover:-translate-y-0.5 transition-all duration-150">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">

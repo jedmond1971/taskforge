@@ -255,6 +255,12 @@ Thin wrappers over `src/lib/board.ts` (AIHUB-7); org and user come from `auth()`
 |---|---|---|---|
 | `reopenProject` | `auth()` + `role === ADMIN` | project id from form | platform ADMIN |
 
+### `(dashboard)/projects/create-issue-actions.ts`
+
+| Action | Guard | Tenant scope | Minimum role |
+|---|---|---|---|
+| `getCreateIssueProjects` | `auth()` | read-only: `project: { members: { some: { userId } }, isClosed: false }`, returns key + name only; the chosen project's `createIssue` re-checks `canEditIssues` (JFR-202) | any authenticated user |
+
 ### `(dashboard)/search/actions.ts`
 
 | Action | Guard | Tenant scope | Minimum role |
