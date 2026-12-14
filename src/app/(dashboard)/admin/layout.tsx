@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/ui/page-header";
+import { AdminHeader } from "./AdminHeader";
 
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -9,7 +9,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Administration" subtitle="Manage users and projects across JedForge" />
+      <AdminHeader />
       {children}
     </div>
   );

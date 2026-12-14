@@ -283,7 +283,7 @@ export default async function DashboardPage() {
               projects.map((project) => (
                 <Link
                   key={project.id}
-                  href={`/projects/${project.key}`}
+                  href={`/projects/${project.key}/board`}
                   className="flex items-center justify-between p-3 rounded-lg hover:bg-surface-active transition-colors group"
                 >
                   <div className="flex items-center gap-3">
@@ -293,7 +293,8 @@ export default async function DashboardPage() {
                     <div>
                       <p className="text-sm font-medium text-foreground group-hover:text-primary">{project.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {project._count.members} members · {project._count.issues} issues
+                        {project._count.members} {project._count.members === 1 ? "member" : "members"} ·{" "}
+                        {project._count.issues} {project._count.issues === 1 ? "issue" : "issues"}
                       </p>
                     </div>
                   </div>

@@ -89,6 +89,7 @@ interface Token {
 
 const KNOWN_FIELDS = new Set([
   "status",
+  "statuscategory",
   "priority",
   "type",
   "assignee",
@@ -104,6 +105,7 @@ const KNOWN_FIELDS = new Set([
 
 const FIELD_CANONICAL: Record<string, string> = {
   status: "status",
+  statuscategory: "statusCategory",
   priority: "priority",
   type: "type",
   assignee: "assignee",

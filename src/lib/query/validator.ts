@@ -7,6 +7,7 @@ export interface ValidationError {
 
 const KNOWN_FIELDS = [
   "status",
+  "statusCategory",
   "priority",
   "type",
   "assignee",
@@ -34,6 +35,7 @@ const ORDERABLE_FIELDS = [
 
 const FIELD_OPERATORS: Record<string, Operator[]> = {
   status: ["=", "!=", "IN", "NOT IN"],
+  statusCategory: ["=", "!=", "IN", "NOT IN"],
   priority: ["=", "!=", "IN", "NOT IN"],
   type: ["=", "!=", "IN", "NOT IN"],
   key: ["=", "!=", "IN", "NOT IN"],
@@ -50,6 +52,9 @@ const FIELD_OPERATORS: Record<string, Operator[]> = {
 
 const PRIORITY_VALUES = ["CRITICAL", "HIGH", "MEDIUM", "LOW"];
 const TYPE_VALUES = ["BUG", "TASK", "STORY", "EPIC"];
+// Status categories group a project's own status names, so "open" can be
+// expressed without knowing them: Canceled sits in DONE (JFR-202).
+const STATUS_CATEGORY_VALUES = ["TODO", "IN_PROGRESS", "DONE"];
 
 const DATE_FUNCTIONS = ["now", "startOfDay", "startOfWeek", "startOfMonth"];
 const NULLABLE_FIELDS = ["assignee", "description", "labels", "dueDate"];
@@ -125,6 +130,11 @@ function validateValue(
     if (field === "priority" && !PRIORITY_VALUES.includes(upper)) {
       errors.push({
         message: `Invalid priority value '${value.value}'. Valid values: ${PRIORITY_VALUES.join(", ")}`,
+      });
+    }
+    if (field === "statusCategory" && !STATUS_CATEGORY_VALUES.includes(upper)) {
+      errors.push({
+        message: `Invalid statusCategory value '${value.value}'. Valid values: ${STATUS_CATEGORY_VALUES.join(", ")}`,
       });
     }
     if (field === "type" && !TYPE_VALUES.includes(upper)) {

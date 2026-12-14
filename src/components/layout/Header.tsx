@@ -52,7 +52,8 @@ function getPageTitle(pathname: string): string {
 
 function getProjectKey(pathname: string): string | null {
   const segments = pathname.split("/").filter(Boolean);
-  if (segments[0] === "projects" && segments[1]) return segments[1].toUpperCase();
+  // `/projects/closed` is the closed-projects list, not a project keyed CLOSED.
+  if (segments[0] === "projects" && segments[1] && segments[1] !== "closed") return segments[1].toUpperCase();
   return null;
 }
 
@@ -118,30 +119,20 @@ export function Header() {
         </button>
         <NotificationBell />
         <ThemeToggle />
-        {projectKey ? (
-          <>
-            <button
-              onClick={() => setDialogOpen(true)}
-              className="inline-flex items-center gap-1.5 h-7 px-2.5 text-[0.8rem] font-medium rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Create Issue
-            </button>
-            <CreateIssueDialog
-              projectKey={projectKey}
-              open={dialogOpen}
-              onOpenChange={setDialogOpen}
-            />
-          </>
-        ) : (
-          <button
-            disabled
-            className="inline-flex items-center gap-1.5 h-9 sm:h-7 px-2.5 text-[0.8rem] font-medium rounded-lg bg-surface-active text-muted-foreground cursor-not-allowed flex-shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Create Issue</span>
-          </button>
-        )}
+        {/* Always enabled: outside a project the dialog asks which project (JFR-202). */}
+        <button
+          onClick={() => setDialogOpen(true)}
+          aria-label="Create issue"
+          className="inline-flex items-center gap-1.5 h-9 sm:h-7 px-2.5 text-[0.8rem] font-medium rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors flex-shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          <span className="hidden sm:inline">Create Issue</span>
+        </button>
+        <CreateIssueDialog
+          projectKey={projectKey}
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+        />
         <UserMenu />
       </div>
     </header>

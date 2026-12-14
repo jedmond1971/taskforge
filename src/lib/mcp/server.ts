@@ -18,6 +18,7 @@ import { wouldCreateCycle } from "@/lib/issue-hierarchy";
 import type { OAuthTokenContext } from "@/lib/oauth/require-oauth-token";
 import type { OAuthScope } from "@/lib/oauth/scopes";
 import * as board from "@/lib/board";
+import { toActivityValue } from "@/lib/activity-format";
 
 function textResult(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
@@ -596,8 +597,8 @@ export function createMcpServer(ctx: OAuthTokenContext): McpServer {
         if (field in updates) {
           const oldRaw = issue[field as keyof typeof issue];
           const newRaw = updates[field];
-          const oldValue = Array.isArray(oldRaw) ? oldRaw.join(", ") : String(oldRaw ?? "");
-          const newValue = Array.isArray(newRaw) ? (newRaw as string[]).join(", ") : String(newRaw ?? "");
+          const oldValue = toActivityValue(oldRaw);
+          const newValue = toActivityValue(newRaw);
           if (oldValue !== newValue) logs.push({ field: label, oldValue, newValue });
         }
       }

@@ -146,11 +146,19 @@ export async function adminUpdateUser(
     if (existing) return { success: false, error: "Email already in use" };
   }
 
-  const before = updates.role
-    ? await prisma.user.findUnique({ where: { id: userId }, select: { role: true, email: true } })
-    : await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+  const before = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, email: true, name: true },
+  });
 
-  const roleChanged = !!(updates.role && before && "role" in before && updates.role !== before.role);
+  const roleChanged = !!(updates.role && before && updates.role !== before.role);
+  // The edit dialog always sends name, email and role, so compare against the stored
+  // values: an unchanged role must not log "ADMIN → ADMIN" (JFR-202).
+  const detailsChanged = !!(
+    before &&
+    ((updates.name !== undefined && updates.name !== before.name) ||
+      (updates.email !== undefined && updates.email !== before.email))
+  );
   const data = roleChanged ? { ...updates, sessionVersion: { increment: 1 } } : updates;
 
   const user = await prisma.user.update({
@@ -177,7 +185,7 @@ export async function adminUpdateUser(
     await revokeOAuthTokensForUser(userId);
   }
 
-  if (updates.role && before && "role" in before) {
+  if (roleChanged && before) {
     await logAdminAction({
       actorId,
       action: "ROLE_CHANGED",
@@ -186,7 +194,8 @@ export async function adminUpdateUser(
       targetLabel: user.email,
       metadata: { from: before.role, to: updates.role },
     });
-  } else if (updates.name || updates.email) {
+  }
+  if (detailsChanged) {
     await logAdminAction({
       actorId,
       action: "USER_UPDATED",

@@ -47,7 +47,7 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
         setError(data.error || "Failed to create project");
       } else {
         setOpen(false);
-        router.push(`/projects/${data.project.key}`);
+        router.push(`/projects/${data.project.key}/board`);
         router.refresh();
       }
     } catch {

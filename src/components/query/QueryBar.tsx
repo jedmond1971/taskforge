@@ -468,7 +468,7 @@ export function QueryBar({
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onFocus={handleFocus}
-              placeholder='e.g. status = "TODO" AND priority = "HIGH"'
+              placeholder='e.g. statusCategory != "DONE" AND priority = "HIGH"'
               className="w-full pl-3 pr-10 py-2 bg-background border border-border rounded-lg text-sm font-mono text-transparent caret-foreground focus:outline-none focus:ring-2 focus:ring-primary h-10 leading-6 placeholder:text-muted-foreground"
               spellCheck={false}
               autoComplete="off"

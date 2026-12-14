@@ -196,7 +196,7 @@ export function AdminProjectsClient({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon-sm" render={<Link href={`/projects/${project.key}`} />}>
+                      <Button variant="ghost" size="icon-sm" render={<Link href={`/projects/${project.key}/board`} />}>
                         <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
                       </Button>
                       <Button

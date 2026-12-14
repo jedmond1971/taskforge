@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from "react";
 import { Bell } from "lucide-react";
 import { getUnreadCount } from "@/app/(dashboard)/notifications/actions";
 import { NotificationDropdown } from "./NotificationDropdown";
+import { OPEN_PALETTE_EVENT } from "@/components/layout/CommandPalette";
 
 export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     getUnreadCount().then(setUnreadCount).catch(console.error);
@@ -23,8 +25,28 @@ export function NotificationBell() {
       }
     }
 
+    // Escape closes the popover, and so does opening the command palette: it used
+    // to stay open behind the palette (JFR-202).
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      } else if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
+        setOpen(false);
+      }
+    }
+    function handlePaletteOpen() {
+      setOpen(false);
+    }
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(OPEN_PALETTE_EVENT, handlePaletteOpen);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(OPEN_PALETTE_EVENT, handlePaletteOpen);
+    };
   }, [open]);
 
   function handleUnreadCountChange(delta: number) {
@@ -34,8 +56,10 @@ export function NotificationBell() {
   return (
     <div ref={containerRef} className="relative">
       <button
+        ref={buttonRef}
         onClick={() => setOpen((o) => !o)}
         aria-label="Notifications"
+        aria-expanded={open}
         className="relative p-1.5 text-muted-foreground hover:text-foreground rounded-lg hover:bg-surface-active transition-colors"
       >
         <Bell className="w-4 h-4" />
