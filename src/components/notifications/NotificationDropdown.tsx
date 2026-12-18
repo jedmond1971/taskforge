@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { BellOff } from "lucide-react";
-import { getNotifications } from "@/app/(dashboard)/notifications/actions";
+import { toast } from "sonner";
+import { getNotifications, markAllNotificationsRead } from "@/app/(dashboard)/notifications/actions";
 import { NotificationItem } from "./NotificationItem";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -31,10 +32,31 @@ export function NotificationDropdown({ onUnreadCountChange }: NotificationDropdo
     onUnreadCountChange?.(-1);
   }
 
+  async function handleMarkAll() {
+    try {
+      await markAllNotificationsRead();
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+      window.dispatchEvent(new Event("jedforge:notifications-read"));
+    } catch {
+      toast.error("Could not mark notifications as read");
+    }
+  }
+
+  const hasUnread = notifications.some((n) => !n.read);
+
   return (
     <div className="w-80 rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 border-b border-border">
         <span className="text-sm font-medium">Notifications</span>
+        {hasUnread && (
+          <button
+            type="button"
+            onClick={handleMarkAll}
+            className="text-xs text-primary hover:text-primary/80 transition-colors"
+          >
+            Mark all read
+          </button>
+        )}
       </div>
 
       <div className="max-h-[360px] overflow-y-auto">
