@@ -73,6 +73,12 @@ export function IssueForm({
   const [dueDate, setDueDate] = useState<string>(
     issue?.dueDate ? new Date(issue.dueDate).toISOString().split("T")[0] : ""
   );
+  // "Create another" (UX review #8): after a create, keep the dialog open with
+  // type, status, priority, assignee, labels and due date kept, title and
+  // description cleared. editorKey remounts the rich-text editor to empty it.
+  const [createAnother, setCreateAnother] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
+  const [createdCount, setCreatedCount] = useState(0);
 
   const selectClass = "w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-primary";
 
@@ -98,7 +104,7 @@ export function IssueForm({
           });
           toast.success("Issue updated");
         } else {
-          await createIssue(projectKey, {
+          const created = await createIssue(projectKey, {
             title: title.trim(),
             description: description || undefined,
             statusId,
@@ -109,7 +115,17 @@ export function IssueForm({
             dueDate: dueDateValue ?? undefined,
             parentId: parentId ?? null,
           });
-          toast.success("Issue created");
+          const key = created?.issue?.key;
+          toast.success(key ? `Created ${key}` : "Issue created");
+          if (createAnother) {
+            setTitle("");
+            setDescription("");
+            setEditorKey((k) => k + 1);
+            setCreatedCount((n) => n + 1);
+            router.refresh();
+            requestAnimationFrame(() => document.getElementById("issue-form-title")?.focus());
+            return;
+          }
         }
         onSuccess?.();
         router.refresh();
@@ -131,6 +147,7 @@ export function IssueForm({
       <div className="space-y-1.5">
         <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Title *</label>
         <Input
+          id="issue-form-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Issue title"
@@ -142,6 +159,7 @@ export function IssueForm({
       <div className="space-y-1.5">
         <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Description</label>
         <RichTextEditor
+          key={editorKey}
           value={description}
           onChange={setDescription}
           placeholder="Add a description..."
@@ -221,7 +239,19 @@ export function IssueForm({
         <p className="text-xs text-zinc-400 dark:text-zinc-500">Type a label and press Enter or comma to add</p>
       </div>
 
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex items-center justify-end gap-2 pt-2">
+        {!issue && (
+          <label className="mr-auto flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={createAnother}
+              onChange={(e) => setCreateAnother(e.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            Create another
+            {createdCount > 0 && <span className="text-xs">({createdCount} created)</span>}
+          </label>
+        )}
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel} className="border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">
             Cancel
