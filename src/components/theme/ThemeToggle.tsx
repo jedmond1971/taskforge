@@ -2,17 +2,12 @@
 
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useHydrated } from "@/lib/local-pref";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // Hydration-mismatch guard (next-themes' documented pattern): resolvedTheme
-    // is unknown during SSR, so this must flip after mount, not during render.
-    setMounted(true);
-  }, []);
+  // resolvedTheme is unknown during SSR, so render nothing until hydrated.
+  const mounted = useHydrated();
 
   if (!mounted) return null;
 

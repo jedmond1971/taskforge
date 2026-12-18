@@ -37,7 +37,7 @@ async function createNotification({
 
   try {
     await prisma.notification.create({
-      data: { type, message, userId, issueId: issueId ?? null },
+      data: { type, message, userId, issueId: issueId ?? null, actorId: actorId ?? null },
     });
     await pruneNotifications(userId);
   } catch (error) {
@@ -69,6 +69,7 @@ async function createNotifications({
         message,
         userId,
         issueId: issueId ?? null,
+        actorId: actorId ?? null,
       })),
       skipDuplicates: true,
     });

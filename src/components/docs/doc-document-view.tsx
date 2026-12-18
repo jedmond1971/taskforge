@@ -8,6 +8,7 @@ import { ReferencedIssuesPanel } from "@/components/docs/referenced-issues-panel
 import { DocTypeIcon } from "@/components/docs/doc-type-icon";
 import { DocWorkbar } from "@/components/docs/doc-workbar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { actionErrorMessage } from "@/lib/action-error";
 
 interface DocDocumentViewProps {
   page: {
@@ -91,7 +92,7 @@ export function DocDocumentView({ page, projectKey, readOnly = false, canDelete 
       // Reload page to get fresh presigned URL
       window.location.reload();
     } catch (err) {
-      setReplaceError(err instanceof Error ? err.message : "Upload failed");
+      setReplaceError(actionErrorMessage(err, "Upload failed"));
     } finally {
       setReplacing(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -137,6 +138,7 @@ export function DocDocumentView({ page, projectKey, readOnly = false, canDelete 
                 <input
                   ref={fileInputRef}
                   type="file"
+                  aria-label="Replace the document"
                   accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   className="sr-only"
                   onChange={handleReplace}

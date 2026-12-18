@@ -101,7 +101,7 @@ export default async function BoardPage(props: { params: Promise<{ projectKey: s
     return (
       <div className="h-full flex flex-col items-center justify-center text-center gap-2">
         <AutoRefresh />
-        <p className="text-zinc-500">No active sprint.</p>
+        <p className="text-muted-foreground">No active sprint.</p>
         <Link
           href={`/projects/${params.projectKey}/backlog`}
           className="text-primary text-sm font-medium hover:underline"

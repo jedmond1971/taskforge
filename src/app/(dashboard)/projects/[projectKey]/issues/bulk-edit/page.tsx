@@ -72,13 +72,13 @@ export default async function BulkEditPage(props: PageProps) {
       <div>
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 mb-2"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Issues
         </Link>
-        <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">Bulk Edit Issues</h2>
-        <p className="text-zinc-500 text-sm">
+        <h2 className="text-xl sm:text-2xl font-bold text-foreground">Bulk Edit Issues</h2>
+        <p className="text-muted-foreground text-sm">
           {issues.length} issue{issues.length !== 1 ? "s" : ""} match the current filters
         </p>
       </div>

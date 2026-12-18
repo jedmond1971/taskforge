@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canEditIssues, getUserGrants } from "@/lib/permissions";
@@ -13,7 +12,7 @@ import {
 import { IssueList } from "@/components/issues/IssueList";
 import { IssueFiltersBar } from "@/components/issues/IssueFiltersBar";
 import { AutoRefresh } from "@/components/layout/AutoRefresh";
-import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 import { ListChecks } from "lucide-react";
 
 
@@ -96,21 +95,17 @@ export default async function IssuesPage(props: PageProps) {
       <AutoRefresh />
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">Issues</h2>
-          <p className="text-zinc-500 text-sm">{issues.length} issue{issues.length !== 1 ? "s" : ""}</p>
+          <h2 className="text-xl sm:text-2xl font-bold text-foreground">Issues</h2>
+          <p className="text-muted-foreground text-sm">{issues.length} issue{issues.length !== 1 ? "s" : ""}</p>
         </div>
-        <Button
+        <LinkButton
+          href={`/projects/${params.projectKey}/issues/bulk-edit${bulkEditQuery ? `?${bulkEditQuery}` : ""}`}
           variant="outline"
           size="sm"
-          render={
-            <Link
-              href={`/projects/${params.projectKey}/issues/bulk-edit${bulkEditQuery ? `?${bulkEditQuery}` : ""}`}
-            />
-          }
         >
           <ListChecks className="w-3.5 h-3.5" />
           Bulk Edit
-        </Button>
+        </LinkButton>
       </div>
       <Suspense fallback={<div className="h-10" />}>
         <IssueFiltersBar
@@ -123,6 +118,7 @@ export default async function IssuesPage(props: PageProps) {
       <IssueList
         issues={issues}
         projectKey={params.projectKey}
+        filtered={bulkEditParams.size > 0}
         bulk={
           canEdit
             ? {

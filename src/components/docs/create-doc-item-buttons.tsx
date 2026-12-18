@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { actionErrorMessage } from "@/lib/action-error";
 
 interface CreateDocItemButtonsProps {
   projectKey: string;
@@ -136,7 +137,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
       router.push(`/projects/${projectKey}/docs/${page.id}`);
       router.refresh();
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : "Upload failed");
+      setUploadError(actionErrorMessage(err, "Upload failed"));
     } finally {
       setUploading(false);
     }
@@ -183,6 +184,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
         <input
           ref={fileInputRef}
           type="file"
+          aria-label="Upload a document"
           accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           className="sr-only"
           onChange={handleFileSelected}
@@ -199,7 +201,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
           <button
             onClick={() => { setError(null); setSectionDialogOpen(true); }}
             title="New Section"
-            className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-md transition-colors"
+            className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground hover:bg-surface-active hover:text-foreground rounded-md transition-colors"
           >
             <FolderOpen className="w-3.5 h-3.5" />
             Section
@@ -207,7 +209,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
           <button
             onClick={() => { resetPageDialogState(); setPageDialogOpen(true); }}
             title="New Page"
-            className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-md transition-colors"
+            className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground hover:bg-surface-active hover:text-foreground rounded-md transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             Page
@@ -261,6 +263,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
         <input
           ref={fileInputRef}
           type="file"
+          aria-label="Upload a document"
           accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           className="sr-only"
           onChange={handleFileSelected}
@@ -282,7 +285,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
         </button>
         <button
           onClick={() => { resetPageDialogState(); setPageDialogOpen(true); }}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-border-soft text-muted-foreground rounded-lg hover:bg-surface-active transition-colors"
         >
           <FileText className="w-4 h-4" />
           New Page
@@ -336,6 +339,7 @@ export function CreateDocItemButtons({ projectKey, variant = "full" }: CreateDoc
       <input
         ref={fileInputRef}
         type="file"
+        aria-label="Upload a document"
         accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         className="sr-only"
         onChange={handleFileSelected}
@@ -390,14 +394,14 @@ function PageDialog({
               maxLength={200}
             />
             {stagedFile && (
-              <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="truncate">
                   {stagedFile.name} · {formatFileSize(stagedFile.size)}
                 </span>
                 <button
                   type="button"
                   onClick={onClearStagedFile}
-                  className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 flex-shrink-0"
+                  className="text-muted-foreground/70 hover:text-foreground flex-shrink-0"
                   aria-label="Remove staged file"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -409,15 +413,15 @@ function PageDialog({
             {!stagedFile && (
               <>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 h-px bg-zinc-200 dark:bg-zinc-700" />
-                  <span className="text-xs text-zinc-400">or</span>
-                  <div className="flex-1 h-px bg-zinc-200 dark:bg-zinc-700" />
+                  <div className="flex-1 h-px bg-border" />
+                  <span className="text-xs text-muted-foreground/70">or</span>
+                  <div className="flex-1 h-px bg-border" />
                 </div>
                 <button
                   type="button"
                   onClick={onUploadDocument}
                   disabled={uploading}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm border border-dashed border-zinc-300 dark:border-zinc-600 rounded-lg text-zinc-500 dark:text-zinc-400 hover:border-primary/80 hover:text-primary/80 transition-colors disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm border border-dashed border-input rounded-lg text-muted-foreground hover:border-primary/80 hover:text-primary/80 transition-colors disabled:opacity-50"
                 >
                   <Upload className="w-4 h-4" />
                   Upload PDF or Word document

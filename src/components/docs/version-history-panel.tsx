@@ -58,24 +58,24 @@ export function VersionHistoryPanel({
 
   if (previewing) {
     return (
-      <div className="w-80 flex-shrink-0 border-l border-zinc-200 dark:border-zinc-800 flex flex-col">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="w-80 flex-shrink-0 border-l border-border-soft flex flex-col">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border-soft">
           <button
             onClick={() => setPreviewing(null)}
             className="text-xs text-primary hover:underline"
           >
             ← Back
           </button>
-          <span className="text-xs text-zinc-500">{formatRevisionDate(previewing.createdAt)}</span>
-          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">
+          <span className="text-xs text-muted-foreground">{formatRevisionDate(previewing.createdAt)}</span>
+          <button onClick={onClose} className="text-muted-foreground/70 hover:text-foreground">
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
-          <div className="text-xs text-zinc-400 mb-3">By {previewing.author.name}</div>
+          <div className="text-xs text-muted-foreground/70 mb-3">By {previewing.author.name}</div>
           <RichTextDisplay content={previewing.content} />
         </div>
-        <div className="px-4 py-3 border-t border-zinc-200 dark:border-zinc-800">
+        <div className="px-4 py-3 border-t border-border-soft">
           <button
             onClick={() => handleRestore(previewing)}
             disabled={!!restoring}
@@ -90,21 +90,21 @@ export function VersionHistoryPanel({
   }
 
   return (
-    <div className="w-72 flex-shrink-0 border-l border-zinc-200 dark:border-zinc-800 flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
-        <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Version History</span>
-        <button onClick={onClose} className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">
+    <div className="w-72 flex-shrink-0 border-l border-border-soft flex flex-col">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border-soft">
+        <span className="text-sm font-semibold text-foreground">Version History</span>
+        <button onClick={onClose} className="text-muted-foreground/70 hover:text-foreground">
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
+      <div className="flex-1 overflow-y-auto divide-y divide-border-soft">
         {/* Current version */}
         <div className="px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Current version</p>
-              <p className="text-xs text-zinc-400 mt-0.5 truncate">Unsaved changes may differ</p>
+              <p className="text-xs font-medium text-foreground">Current version</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5 truncate">Unsaved changes may differ</p>
             </div>
             <span className="text-xs px-2 py-0.5 rounded-full bg-primary/15 text-primary flex-shrink-0">
               Current
@@ -114,24 +114,24 @@ export function VersionHistoryPanel({
 
         {revisions.length === 0 ? (
           <div className="px-4 py-6 text-center">
-            <p className="text-xs text-zinc-400">No saved versions yet.</p>
-            <p className="text-xs text-zinc-400 mt-1">Save the page to create a version.</p>
+            <p className="text-xs text-muted-foreground/70">No saved versions yet.</p>
+            <p className="text-xs text-muted-foreground/70 mt-1">Save the page to create a version.</p>
           </div>
         ) : (
           revisions.map((rev) => (
             <div key={rev.id} className="px-4 py-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate">
+                  <p className="text-xs font-medium text-foreground truncate">
                     {rev.author.name}
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">{formatRevisionDate(rev.createdAt)}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-0.5">{formatRevisionDate(rev.createdAt)}</p>
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0">
                   <button
                     onClick={() => setPreviewing(rev)}
                     title="Preview this version"
-                    className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 rounded"
+                    className="p-1 text-muted-foreground/70 hover:text-foreground rounded"
                   >
                     <Eye className="w-3.5 h-3.5" />
                   </button>
@@ -139,7 +139,7 @@ export function VersionHistoryPanel({
                     onClick={() => handleRestore(rev)}
                     disabled={!!restoring}
                     title="Restore this version"
-                    className="p-1 text-zinc-400 hover:text-primary/80 rounded disabled:opacity-40"
+                    className="p-1 text-muted-foreground/70 hover:text-primary/80 rounded disabled:opacity-40"
                   >
                     <RotateCcw className={`w-3.5 h-3.5 ${restoring === rev.id ? "animate-spin" : ""}`} />
                   </button>

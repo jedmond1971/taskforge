@@ -15,7 +15,7 @@ export function DocTypeIcon({ type, mimeType, size }: DocTypeIconProps) {
   if (type !== "DOCUMENT") {
     return (
       <FileText
-        className="text-zinc-400 flex-shrink-0"
+        className="text-muted-foreground/70 flex-shrink-0"
         style={{ width: size, height: size }}
       />
     );

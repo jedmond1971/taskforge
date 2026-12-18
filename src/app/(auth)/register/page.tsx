@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function RegisterPage() {
   return (
     <div className="min-h-screen w-full flex items-center justify-center px-4 sm:px-6">
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8 shadow-2xl">
+      <div className="relative w-full max-w-md bg-surface  rounded-xl p-6 sm:p-8 shadow-2xl">
         <div
           className="absolute top-0 rounded-sm"
           style={{
@@ -15,10 +15,10 @@ export default function RegisterPage() {
           }}
         />
         <div className="text-center space-y-4">
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+          <h1 className="text-2xl font-bold text-foreground">
             Account Registration Unavailable
           </h1>
-          <p className="text-zinc-500 dark:text-zinc-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             Account creation is managed by your administrator.
             Please contact them to request access.
           </p>

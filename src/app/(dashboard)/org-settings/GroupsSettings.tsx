@@ -72,9 +72,13 @@ function GroupNameDialog({
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  // Reset the name each time the dialog opens (or switches group), adjusted during render.
+  const openKey = open ? `open:${group?.id ?? "new"}` : "closed";
+  const [seenKey, setSeenKey] = useState("closed"); // so a dialog mounted already open still fills in
+  if (seenKey !== openKey) {
+    setSeenKey(openKey);
     if (open) setName(group?.name ?? "");
-  }, [open, group]);
+  }
 
   async function handleSubmit() {
     if (!name.trim()) return;
@@ -161,28 +165,37 @@ function GroupDetailDialog({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<{ id: string; name: string; email: string }[]>([]);
   const [searching, setSearching] = useState(false);
+  // The query the current results answer; until it matches, the list shows "Searching".
+  const [answeredFor, setAnsweredFor] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  // Clear the search when the dialog closes, adjusted during render.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (!open) {
       setQuery("");
       setResults([]);
     }
-  }, [open]);
+  }
 
   useEffect(() => {
-    if (!open || !group || !query.trim()) {
-      setResults([]);
-      return;
-    }
+    // An empty query shows no results (derived below), so there is nothing to fetch.
+    if (!open || !group || !query.trim()) return;
     let cancelled = false;
-    setSearching(true);
     const timeout = setTimeout(async () => {
+      setSearching(true);
       try {
         const data = await searchOrgMembersForGroup(orgId, group.id, query);
-        if (!cancelled) setResults(data);
+        if (!cancelled) {
+          setResults(data);
+          setAnsweredFor(query);
+        }
       } catch {
-        if (!cancelled) toast.error("Search failed");
+        if (!cancelled) {
+          setAnsweredFor(query);
+          toast.error("Search failed");
+        }
       } finally {
         if (!cancelled) setSearching(false);
       }
@@ -192,6 +205,8 @@ function GroupDetailDialog({
       clearTimeout(timeout);
     };
   }, [open, group, orgId, query]);
+
+  const shown = query.trim() ? results : [];
 
   if (!group) return null;
 
@@ -297,12 +312,12 @@ function GroupDetailDialog({
               />
               {query.trim() && (
                 <div className="mt-1 rounded-lg border border-border-soft divide-y divide-border-soft max-h-40 overflow-y-auto">
-                  {searching ? (
+                  {searching || answeredFor !== query ? (
                     <p className="px-3 py-2 text-xs text-muted-foreground">Searching...</p>
-                  ) : results.length === 0 ? (
+                  ) : shown.length === 0 ? (
                     <p className="px-3 py-2 text-xs text-muted-foreground">No matching org members</p>
                   ) : (
-                    results.map((u) => (
+                    shown.map((u) => (
                       <button
                         key={u.id}
                         onClick={() => handleAddMember(u.id)}

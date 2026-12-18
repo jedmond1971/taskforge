@@ -42,7 +42,7 @@ export function ProjectNav({ projectKey, isClosed, isAdmin, workflowMode }: Proj
               "px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap min-h-[44px] flex items-center",
               isActive
                 ? "border-primary text-primary"
-                : "border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
             {tab.label}

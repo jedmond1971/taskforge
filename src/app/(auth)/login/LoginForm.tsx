@@ -147,7 +147,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
       <div className="relative z-10 flex flex-col items-center gap-6 w-full">
         <img src="/logo-light.png" alt="JedForge" className="w-[200px] sm:w-[260px] h-auto block dark:hidden" />
         <img src="/logo-dark.png" alt="JedForge" className="w-[200px] sm:w-[260px] h-auto hidden dark:block" />
-        <div className="login-card relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8 shadow-2xl">
+        <div className="login-card relative w-full max-w-md bg-surface  rounded-xl p-6 sm:p-8 shadow-2xl">
           <div
             className="absolute top-0 rounded-sm"
             style={{
@@ -158,8 +158,8 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             }}
           />
           <div className="mb-8 text-center">
-            <h1 className="text-2xl font-bold text-zinc-900 dark:text-white mb-1">Welcome back</h1>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm">Sign in to your JedForge account</p>
+            <h1 className="text-2xl font-bold text-foreground mb-1">Welcome back</h1>
+            <p className="text-muted-foreground text-sm">Sign in to your JedForge account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -170,7 +170,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             )}
 
             <div className="space-y-1">
-              <label htmlFor="email" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+              <label htmlFor="email" className="text-sm font-medium text-foreground">
                 Email
               </label>
               <input
@@ -181,7 +181,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
                 autoFocus
                 autoComplete="email"
                 placeholder="you@example.com"
-                className="w-full px-3 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm min-h-[44px]"
+                className="w-full px-3 py-2.5 bg-surface-raised border border-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm min-h-[44px]"
               />
             </div>
 
@@ -191,7 +191,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
               label="Password"
               autoComplete="current-password"
               labelAside={
-                <Link href="/forgot-password" className="text-xs text-zinc-500 hover:text-primary hover:underline">
+                <Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-primary hover:underline">
                   Forgot password?
                 </Link>
               }
@@ -206,7 +206,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl: string }) {
             </button>
           </form>
 
-          <p className="text-center text-zinc-500 text-sm mt-6">
+          <p className="text-center text-muted-foreground text-sm mt-6">
             Contact your administrator to request access.
           </p>
         </div>

@@ -10,6 +10,7 @@ import { SetPageTitle } from "@/components/layout/PageTitleContext";
 import { ReplyForm } from "@/components/message-board/ReplyForm";
 import { TopicControls } from "@/components/message-board/TopicControls";
 import { LABEL_TEXT, StatusBadge } from "@/components/message-board/labels";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
 const when = (d: Date) => d.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
 
@@ -33,6 +34,25 @@ export default async function TopicPage({ params }: { params: Promise<{ topicId:
   });
   const isManager = user.role === "ADMIN" || member?.role === "OWNER" || member?.role === "ADMIN";
   const canEdit = isManager || topic.author.id === user.id;
+
+  // Avatars for the byline. Looked up here rather than added to lib/board's
+  // selects, which also shape the MCP tool output.
+  const authorIds = Array.from(new Set([topic.author.id, ...replies.map((r) => r.author.id)]));
+  const avatars = new Map(
+    (await prisma.user.findMany({ where: { id: { in: authorIds } }, select: { id: true, avatarUrl: true } }))
+      .map((u) => [u.id, u.avatarUrl])
+  );
+  const byline = (author: { id: string; name: string }, at: Date) => (
+    <span className="inline-flex items-center gap-2">
+      <Avatar className="w-5 h-5">
+        <AvatarImage src={avatars.get(author.id) ?? undefined} alt="" />
+        <AvatarFallback className="bg-primary text-primary-foreground text-[10px] font-semibold">
+          {author.name.trim().charAt(0).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+      <span><span className="text-foreground font-medium">{author.name}</span> · {when(at)}</span>
+    </span>
+  );
 
   return (
     <div className={PAGE_WIDTH.reading}>
@@ -73,7 +93,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topicId:
       </header>
 
       <article className="bg-surface shadow-[var(--shadow-panel)] rounded-lg p-4">
-        <p className="text-xs text-muted-foreground mb-2">{topic.author.name} · {when(topic.createdAt)}</p>
+        <p className="text-xs text-muted-foreground mb-2">{byline(topic.author, topic.createdAt)}</p>
         <RichTextDisplay content={topic.body} />
       </article>
 
@@ -81,7 +101,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topicId:
         {replies.map((r) => (
           <article key={r.id} id={`reply-${r.id}`} className="bg-surface shadow-[var(--shadow-panel)] rounded-lg p-4">
             <p className="text-xs text-muted-foreground mb-2">
-              {r.author.name} · {when(r.createdAt)}
+              {byline(r.author, r.createdAt)}
               {r.quotedReplyId && (
                 <> · replying to <a href={`#reply-${r.quotedReplyId}`} className="underline">earlier reply</a></>
               )}

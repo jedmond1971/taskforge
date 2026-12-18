@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { actionErrorMessage } from "@/lib/action-error";
 
 interface FilterData {
   id: string;
@@ -136,7 +137,7 @@ export function SearchPageClient({
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to save filter"
+        actionErrorMessage(err, "Failed to save filter")
       );
     }
   }
@@ -148,9 +149,10 @@ export function SearchPageClient({
         subtitle="Search issues across all your projects using powerful query syntax"
       />
 
-      <div className="grid grid-cols-[280px_1fr] gap-6">
+      {/* One column on phones and tablets, query and results first (the filter list used to push them off-screen). */}
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
         {/* Sidebar with filters */}
-        <div className="space-y-4">
+        <div className="space-y-4 order-2 lg:order-none">
           <SavedFilters
             filters={filters}
             currentUserId={currentUserId}
@@ -165,7 +167,7 @@ export function SearchPageClient({
         </div>
 
         {/* Main content */}
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           <QueryBar
             key={filterRun}
             onExecute={handleExecute}

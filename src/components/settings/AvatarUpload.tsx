@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { Camera, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { actionErrorMessage } from "@/lib/action-error";
 
 interface AvatarUploadProps {
   currentImage: string | null | undefined;
@@ -82,7 +83,7 @@ export function AvatarUpload({ currentImage, userName }: AvatarUploadProps) {
       router.refresh();
       toast.success("Avatar updated");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
+      toast.error(actionErrorMessage(err, "Upload failed"));
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -113,8 +114,8 @@ export function AvatarUpload({ currentImage, userName }: AvatarUploadProps) {
       </div>
 
       <div className="space-y-1">
-        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">Profile picture</p>
-        <p className="text-xs text-zinc-500">JPG, PNG, GIF · Max 5 MB · Resized to 256×256</p>
+        <p className="text-sm font-medium text-foreground">Profile picture</p>
+        <p className="text-xs text-muted-foreground">JPG, PNG, GIF · Max 5 MB · Resized to 256×256</p>
         <button
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}

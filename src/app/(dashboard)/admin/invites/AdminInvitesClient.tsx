@@ -105,9 +105,12 @@ export function AdminInvitesClient({
     return () => clearTimeout(timeout);
   }, [search, orgFilter]);
 
-  useEffect(() => {
+  // Take fresh server data after router.refresh, adjusted during render (not in an effect).
+  const [syncedInvites, setSyncedInvites] = useState(initialInvites);
+  if (syncedInvites !== initialInvites) {
+    setSyncedInvites(initialInvites);
     setInvites(initialInvites);
-  }, [initialInvites]);
+  }
 
   const handleCreate = async () => {
     if (!createEmail || !createOrgId) {
@@ -174,12 +177,14 @@ export function AdminInvitesClient({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by email or org..."
+            aria-label="Search invites"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
           />
         </div>
         <select
+          aria-label="Filter by organization"
           value={orgFilter}
           onChange={(e) => setOrgFilter(e.target.value)}
           className="h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
@@ -198,7 +203,7 @@ export function AdminInvitesClient({
       </div>
 
       {/* Table */}
-      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-hidden">
+      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border-soft">

@@ -23,6 +23,8 @@ import { KanbanCard } from "./KanbanCard";
 import { moveIssue, reorderIssues, updateIssue } from "@/app/(dashboard)/projects/[projectKey]/actions";
 import { toast } from "sonner";
 import { boardSignature, markBoardWrite, msSinceBoardWrite, setBoardBusy } from "@/lib/board-activity";
+import { useBoardDensity } from "@/lib/board-density";
+import { cn } from "@/lib/utils";
 
 type BoardStatus = {
   id: string;
@@ -70,6 +72,7 @@ const customCollision: CollisionDetection = (args) => {
 
 export function KanbanBoard({ initialIssues, statuses, projectKey, members = [], canEdit = false, sprintScopeId }: KanbanBoardProps) {
   const [issues, setIssues] = useState<CardIssue[]>(initialIssues);
+  const [density, setDensity] = useBoardDensity();
   const [activeIssue, setActiveIssue] = useState<CardIssue | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -323,6 +326,7 @@ export function KanbanBoard({ initialIssues, statuses, projectKey, members = [],
 
   return (
     <DndContext
+      id="kanban-board-dnd"
       sensors={sensors}
       collisionDetection={customCollision}
       accessibility={{ announcements, screenReaderInstructions }}
@@ -330,6 +334,25 @@ export function KanbanBoard({ initialIssues, statuses, projectKey, members = [],
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
+      <div className="group/board flex flex-col flex-1 min-h-0" data-density={density}>
+      <div className="flex justify-end pb-2">
+        <div role="group" aria-label="Card density" className="inline-flex rounded-md bg-surface shadow-[var(--shadow-panel)] p-0.5 text-xs">
+          {(["comfortable", "compact"] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={density === d}
+              onClick={() => setDensity(d)}
+              className={cn(
+                "px-2 py-1 rounded capitalize transition-colors",
+                density === d ? "bg-surface-active text-foreground" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+      </div>
       <div
         role="region"
         aria-label="Kanban board"
@@ -359,6 +382,7 @@ export function KanbanBoard({ initialIssues, statuses, projectKey, members = [],
           />
         )}
       </DragOverlay>
+      </div>
 
       {isSaving && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-surface rounded-lg px-4 py-2 text-xs text-foreground flex items-center gap-2 shadow-[var(--shadow-overlay)] z-50">

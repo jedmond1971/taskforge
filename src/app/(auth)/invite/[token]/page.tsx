@@ -19,11 +19,11 @@ const accentLine = (
 
 function ErrorCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8 shadow-2xl">
+    <div className="relative w-full max-w-md bg-surface  rounded-xl p-6 sm:p-8 shadow-2xl">
       {accentLine}
       <div className="text-center space-y-3">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{title}</h1>
-        <div className="text-zinc-500 dark:text-zinc-400 text-sm">{children}</div>
+        <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+        <div className="text-muted-foreground text-sm">{children}</div>
       </div>
     </div>
   );

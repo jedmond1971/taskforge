@@ -7,6 +7,7 @@ import { StatusCategory } from "@prisma/client";
 import { Plus, ChevronDown, ChevronRight, Inbox } from "lucide-react";
 import { KanbanCard, type QuickUpdate } from "./KanbanCard";
 import { CreateIssueDialog } from "@/components/issues/CreateIssueDialog";
+import { QuickAddIssue } from "./QuickAddIssue";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 
@@ -131,6 +132,10 @@ export function KanbanColumn({ status, issues, projectKey, isOver, members, canE
             action={{ label: "Add one", onClick: () => setCreateOpen(true) }}
             className="py-6"
           />
+        )}
+
+        {!collapsed && canEdit && (
+          <QuickAddIssue projectKey={projectKey} statusId={status.id} statusName={status.name} />
         )}
       </div>
 

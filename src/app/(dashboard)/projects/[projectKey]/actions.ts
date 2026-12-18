@@ -336,7 +336,7 @@ export async function bulkUpdateIssueFields(
   updates: BulkIssueUpdates
 ) {
   issueIds = Array.from(new Set(issueIds));
-  if (!issueIds.length) return { success: true, count: 0 };
+  if (!issueIds.length) return { success: true as const, count: 0 };
   if (issueIds.length > MAX_BULK_ISSUES) {
     throw new Error(`Select at most ${MAX_BULK_ISSUES} issues at a time`);
   }
@@ -347,7 +347,7 @@ export async function bulkUpdateIssueFields(
     (field) => field in updates && updates[field] !== undefined
   );
   if (!hasFieldUpdate && addLabels.length === 0 && removeLabels.length === 0) {
-    return { success: true, count: 0 };
+    return { success: true as const, count: 0 };
   }
 
   const { userId, projectId } = await requireProjectRole(projectKey, canEditIssues);
@@ -369,7 +369,8 @@ export async function bulkUpdateIssueFields(
     });
     if (!targetParent) throw new Error("Parent issue not found in this project");
     if (await wouldCreateCycle(targetParent.id, issueIds)) {
-      throw new Error("Cannot set parent — this would create a circular hierarchy");
+      // Returned, not thrown: production redacts thrown action messages, and this one is the user's to fix.
+      return { success: false as const, error: "Cannot set parent — this would create a circular hierarchy" };
     }
   }
 
@@ -572,7 +573,7 @@ export async function bulkUpdateIssueFields(
   revalidatePath(`/projects/${projectKey}/issues`);
   revalidatePath(`/projects/${projectKey}/board`);
   revalidatePath(`/projects/${projectKey}/backlog`);
-  return { success: true, count: plans.filter((p) => p.hasChange).length };
+  return { success: true as const, count: plans.filter((p) => p.hasChange).length };
 }
 
 // --- DELETE ISSUE ---
@@ -888,7 +889,8 @@ export async function setIssueParent(projectKey: string, issueId: string, parent
   });
   if (!issue) throw new Error("Issue not found");
 
-  if (parentId === issueId) throw new Error("An issue cannot be its own parent");
+  // User-fixable choices are returned, not thrown: production redacts thrown action messages.
+  if (parentId === issueId) return { success: false as const, error: "An issue cannot be its own parent" };
 
   let newParentKey: string | null = null;
   if (parentId) {
@@ -903,7 +905,7 @@ export async function setIssueParent(projectKey: string, issueId: string, parent
     let depth = 0;
     while (cursor && depth < 50) {
       if (cursor === issueId) {
-        throw new Error("Cannot set parent — this would create a circular hierarchy");
+        return { success: false as const, error: "Cannot set parent — this would create a circular hierarchy" };
       }
       const next: { parentId: string | null } | null = await prisma.issue.findUnique({
         where: { id: cursor },
@@ -932,6 +934,7 @@ export async function setIssueParent(projectKey: string, issueId: string, parent
   revalidatePath(`/projects/${projectKey}/board`);
   if (issue.parent?.key) revalidatePath(`/projects/${projectKey}/issues/${issue.parent.key}`);
   if (newParentKey) revalidatePath(`/projects/${projectKey}/issues/${newParentKey}`);
+  return { success: true as const };
 }
 
 // --- GET PROJECT STATUSES (for status dropdowns, accessible to all members) ---

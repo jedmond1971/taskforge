@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * H-1 (middleware passthrough): src/middleware.ts passes every /api/* request
+ * H-1 (middleware passthrough): src/proxy.ts passes every /api/* request
  * straight through with no auth check of its own — each route.ts is fully
  * responsible for enforcing its own auth. This test is the safety net: it
  * statically scans every route file and fails if a new HTTP method handler

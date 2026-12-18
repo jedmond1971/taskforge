@@ -65,7 +65,7 @@ export function LabelInput({ labels, onChange, placeholder = "Add label...", dis
 
   return (
     <div
-      className="flex flex-wrap gap-1.5 items-center min-h-[38px] px-2 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg cursor-text"
+      className="flex flex-wrap gap-1.5 items-center min-h-[38px] px-2 py-1.5 bg-surface-raised border border-input rounded-lg cursor-text"
       onClick={() => !disabled && inputRef.current?.focus()}
     >
       {labels.map((label) => (
@@ -94,8 +94,9 @@ export function LabelInput({ labels, onChange, placeholder = "Add label...", dis
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
+          aria-label="Add a label"
           placeholder={labels.length === 0 ? placeholder : ""}
-          className="flex-1 min-w-[120px] bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none"
+          className="flex-1 min-w-[120px] bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
       )}
     </div>

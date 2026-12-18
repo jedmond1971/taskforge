@@ -28,7 +28,7 @@ const accentLine = (
 );
 
 const inputClass =
-  "w-full px-3 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm min-h-[44px]";
+  "w-full px-3 py-2.5 bg-surface-raised border border-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm min-h-[44px]";
 
 const primaryBtn =
   "w-full py-2.5 px-4 bg-primary hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed text-primary-foreground font-medium rounded-lg transition-opacity text-sm mt-2 min-h-[44px]";
@@ -93,17 +93,17 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
       <img src="/logo-light.png" alt="JedForge" className="w-[200px] sm:w-[260px] h-auto block dark:hidden" />
       <img src="/logo-dark.png" alt="JedForge" className="w-[200px] sm:w-[260px] h-auto hidden dark:block" />
 
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8 shadow-2xl">
+      <div className="relative w-full max-w-md bg-surface  rounded-xl p-6 sm:p-8 shadow-2xl">
         {accentLine}
 
         {mode === "new-user" && (
           <>
             <div className="mb-6 text-center">
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white mb-1">
+              <h1 className="text-2xl font-bold text-foreground mb-1">
                 You&apos;ve been invited
               </h1>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">
-                Create your account to join <strong className="text-zinc-700 dark:text-zinc-300">{orgName}</strong>
+              <p className="text-muted-foreground text-sm">
+                Create your account to join <strong className="text-foreground">{orgName}</strong>
               </p>
             </div>
 
@@ -115,7 +115,7 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
               )}
 
               <div className="space-y-1">
-                <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Email</label>
+                <label className="text-sm font-medium text-foreground">Email</label>
                 <input
                   type="email"
                   value={email}
@@ -125,7 +125,7 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="name" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <label htmlFor="name" className="text-sm font-medium text-foreground">
                   Full name
                 </label>
                 <input
@@ -139,7 +139,7 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="password" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <label htmlFor="password" className="text-sm font-medium text-foreground">
                   Password
                 </label>
                 <input
@@ -151,7 +151,7 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
                   minLength={8}
                   className={inputClass}
                 />
-                <p className="text-xs text-zinc-400 dark:text-zinc-500">Minimum 8 characters</p>
+                <p className="text-xs text-muted-foreground/70">Minimum 8 characters</p>
               </div>
 
               <button
@@ -168,11 +168,11 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
         {mode === "existing-matching" && (
           <>
             <div className="mb-6 text-center">
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white mb-1">
+              <h1 className="text-2xl font-bold text-foreground mb-1">
                 Join {orgName}
               </h1>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">
-                You&apos;re signed in as <strong className="text-zinc-700 dark:text-zinc-300">{currentSessionEmail}</strong>
+              <p className="text-muted-foreground text-sm">
+                You&apos;re signed in as <strong className="text-foreground">{currentSessionEmail}</strong>
               </p>
             </div>
 
@@ -195,12 +195,12 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
         {mode === "existing-mismatch" && (
           <>
             <div className="mb-6 text-center">
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white mb-1">
+              <h1 className="text-2xl font-bold text-foreground mb-1">
                 Wrong account
               </h1>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">
-                This invite was sent to <strong className="text-zinc-700 dark:text-zinc-300">{email}</strong>,
-                but you&apos;re signed in as <strong className="text-zinc-700 dark:text-zinc-300">{currentSessionEmail}</strong>.
+              <p className="text-muted-foreground text-sm">
+                This invite was sent to <strong className="text-foreground">{email}</strong>,
+                but you&apos;re signed in as <strong className="text-foreground">{currentSessionEmail}</strong>.
               </p>
             </div>
 
@@ -216,11 +216,11 @@ export function InviteAcceptClient({ token, orgName, email, mode, currentSession
         {mode === "needs-login" && (
           <>
             <div className="mb-6 text-center">
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white mb-1">
+              <h1 className="text-2xl font-bold text-foreground mb-1">
                 Log in to accept
               </h1>
-              <p className="text-zinc-500 dark:text-zinc-400 text-sm">
-                An account already exists for <strong className="text-zinc-700 dark:text-zinc-300">{email}</strong>.
+              <p className="text-muted-foreground text-sm">
+                An account already exists for <strong className="text-foreground">{email}</strong>.
                 Log in to accept this invite.
               </p>
             </div>

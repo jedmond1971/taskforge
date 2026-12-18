@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Search, ExternalLink, Trash2, Lock, Unlock, FolderKanban } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/link-button";
 import { RowAction } from "@/components/ui/row-action";
 import { Input } from "@/components/ui/input";
 import {
@@ -18,6 +19,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { getAdminProjects, adminDeleteProject, closeProject, reopenProject } from "../actions";
+import { actionErrorMessage } from "@/lib/action-error";
 
 type AdminProject = {
   id: string;
@@ -62,10 +64,12 @@ export function AdminProjectsClient({
     return () => clearTimeout(timeout);
   }, [search]);
 
-  // Update projects when initialProjects change
-  useEffect(() => {
+  // Take fresh server data after router.refresh, adjusted during render (not in an effect).
+  const [syncedProjects, setSyncedProjects] = useState(initialProjects);
+  if (syncedProjects !== initialProjects) {
+    setSyncedProjects(initialProjects);
     setProjects(initialProjects);
-  }, [initialProjects]);
+  }
 
   const handleDelete = async () => {
     if (!deleteProject || confirmKey !== deleteProject.key) return;
@@ -101,7 +105,7 @@ export function AdminProjectsClient({
       }
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Action failed");
+      toast.error(actionErrorMessage(err, "Action failed"));
     } finally {
       setToggling(null);
     }
@@ -115,6 +119,7 @@ export function AdminProjectsClient({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search projects..."
+            aria-label="Search projects"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -123,7 +128,7 @@ export function AdminProjectsClient({
       </div>
 
       {/* Table */}
-      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-hidden">
+      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border-soft">
@@ -197,9 +202,15 @@ export function AdminProjectsClient({
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon-sm" render={<Link href={`/projects/${project.key}/board`} />}>
+                      <LinkButton
+                        href={`/projects/${project.key}/board`}
+                        aria-label={`Open ${project.key} board`}
+                        title="Open board"
+                        variant="ghost"
+                        size="icon-sm"
+                      >
                         <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
-                      </Button>
+                      </LinkButton>
                       <RowAction
                         icon={project.isClosed ? Unlock : Lock}
                         label={project.isClosed ? "Reopen" : "Close"}

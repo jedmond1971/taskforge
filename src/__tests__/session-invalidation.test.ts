@@ -217,7 +217,7 @@ describe("SECH-86: the raw, invalidation-blind session accessor stays contained"
   });
 
   it("middleware stays Edge-safe: no Prisma, no full auth config", () => {
-    const mw = fs.readFileSync(path.join(SRC, "middleware.ts"), "utf8");
+    const mw = fs.readFileSync(path.join(SRC, "proxy.ts"), "utf8");
     const importsPrisma = /^\s*import[^\n]*prisma/im;
     expect(mw).not.toMatch(importsPrisma);
     expect(mw).not.toMatch(/from\s+["']@\/lib\/auth["']/);

@@ -136,8 +136,9 @@ describe("bulkUpdateIssueFields parent (JFR-166)", () => {
     const top = await make(`${w.keyA}-911`);
     const mid = await make(`${w.keyA}-912`, top.id);
 
-    await expect(issueActions.bulkUpdateIssueFields(w.keyA, [top.id, mid.id], { parentId: top.id })).rejects.toThrow(/circular/i);
-    await expect(issueActions.bulkUpdateIssueFields(w.keyA, [top.id], { parentId: mid.id })).rejects.toThrow(/circular/i);
+    const circular = { success: false, error: expect.stringMatching(/circular/i) };
+    expect(await issueActions.bulkUpdateIssueFields(w.keyA, [top.id, mid.id], { parentId: top.id })).toMatchObject(circular);
+    expect(await issueActions.bulkUpdateIssueFields(w.keyA, [top.id], { parentId: mid.id })).toMatchObject(circular);
     await expect(issueActions.bulkUpdateIssueFields(w.keyA, [top.id], { parentId: w.B.issue.id })).rejects.toThrow(/not found in this project/i);
     expect(await parentKeyOf(top.key)).toBeNull();
   });

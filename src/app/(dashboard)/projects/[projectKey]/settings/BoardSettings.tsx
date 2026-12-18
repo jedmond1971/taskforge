@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { CATEGORY_COLOR } from "@/lib/issue-utils";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { actionErrorMessage } from "@/lib/action-error";
 import {
   getProjectStatuses,
   createProjectStatus,
@@ -92,12 +93,16 @@ function StatusRow({
     }
     startTransition(async () => {
       try {
-        await renameProjectStatus(projectKey, status.id, editValue.trim());
+        const result = await renameProjectStatus(projectKey, status.id, editValue.trim());
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         onRename(status.id, editValue.trim());
         setEditing(false);
         toast.success("Status renamed");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to rename");
+        toast.error(actionErrorMessage(err, "Failed to rename"));
       }
     });
   }
@@ -105,11 +110,15 @@ function StatusRow({
   function handleConfirmDelete() {
     startTransition(async () => {
       try {
-        await deleteProjectStatus(projectKey, status.id);
+        const result = await deleteProjectStatus(projectKey, status.id);
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         onDelete(status.id);
         toast.success("Status deleted");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to delete");
+        toast.error(actionErrorMessage(err, "Failed to delete"));
       }
     });
   }
@@ -157,7 +166,7 @@ function StatusRow({
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") saveEdit();
+                if (e.key === "Enter" && !e.repeat) saveEdit();
                 if (e.key === "Escape") cancelEdit();
               }}
               className="flex-1 min-w-0 text-sm bg-surface-active border border-primary rounded px-2 py-1 text-foreground focus:outline-none"
@@ -230,17 +239,21 @@ function AddStatusRow({
   }, []);
 
   function handleSave() {
-    if (!name.trim()) return;
+    if (!name.trim() || isPending) return;
     startTransition(async () => {
       try {
-        const { status } = await createProjectStatus(projectKey, {
+        const result = await createProjectStatus(projectKey, {
           name: name.trim(),
           category,
         });
-        onAdd(status);
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
+        onAdd(result.status);
         toast.success("Status created");
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to create");
+        toast.error(actionErrorMessage(err, "Failed to create"));
       }
     });
   }
@@ -253,7 +266,7 @@ function AddStatusRow({
         value={name}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Enter") handleSave();
+          if (e.key === "Enter" && !e.repeat) handleSave();
           if (e.key === "Escape") onCancel();
         }}
         placeholder="Status name…"
@@ -309,7 +322,7 @@ export function BoardSettings({ projectKey }: { projectKey: string }) {
         toast.success("Auto-hide setting updated");
       } catch (err) {
         setAutoHideDays(previous);
-        toast.error(err instanceof Error ? err.message : "Failed to update auto-hide setting");
+        toast.error(actionErrorMessage(err, "Failed to update auto-hide setting"));
       }
     });
   }
@@ -421,6 +434,7 @@ export function BoardSettings({ projectKey }: { projectKey: string }) {
 
             {/* Sortable status list for this category */}
             <DndContext
+              id="board-settings-dnd"
               sensors={sensors}
               onDragEnd={(e) => handleDragEnd(e, category)}
             >

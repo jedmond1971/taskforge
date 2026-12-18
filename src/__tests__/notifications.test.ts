@@ -56,6 +56,8 @@ describe("notificationService", () => {
         actorId: "user-1",
       });
       expect(mockCreate).toHaveBeenCalledOnce();
+      // The actor is stored so the notification can show who did it.
+      expect(mockCreate.mock.calls[0][0].data.actorId).toBe("user-1");
     });
   });
 
@@ -99,6 +101,7 @@ describe("notificationService", () => {
       expect(mockCreateMany).toHaveBeenCalledOnce();
       const call = mockCreateMany.mock.calls[0][0];
       expect(call.data).toHaveLength(2);
+      expect(call.data.every((row: { actorId: string | null }) => row.actorId !== undefined)).toBe(true);
     });
 
     it("skips the actor from the notification list", async () => {

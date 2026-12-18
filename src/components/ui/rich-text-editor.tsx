@@ -52,7 +52,7 @@ function ToolbarButton({
       className={`p-1 rounded text-xs transition-colors ${
         active
           ? "bg-primary/15 text-primary"
-          : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200"
+          : "text-muted-foreground hover:bg-surface-active hover:text-foreground"
       } disabled:opacity-40 disabled:cursor-not-allowed`}
     >
       {children}
@@ -61,7 +61,7 @@ function ToolbarButton({
 }
 
 function Divider() {
-  return <div className="w-px h-4 bg-zinc-200 dark:bg-zinc-700 mx-0.5" />;
+  return <div className="w-px h-4 bg-border mx-0.5" />;
 }
 
 async function uploadEditorImage(file: File): Promise<string> {
@@ -138,10 +138,10 @@ export function RichTextEditor({
 
   return (
     <div
-      className={`border border-zinc-300 dark:border-zinc-700 rounded-lg overflow-hidden bg-zinc-50 dark:bg-zinc-800 focus-within:ring-2 focus-within:ring-primary ${className}`}
+      className={`border border-input rounded-lg overflow-hidden bg-surface-raised focus-within:ring-2 focus-within:ring-primary ${className}`}
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900">
+      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-border-soft bg-surface">
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           active={editor.isActive("bold")}
@@ -238,7 +238,7 @@ export function RichTextEditor({
         {isUploading && (
           <>
             <Divider />
-            <span className="text-xs text-zinc-400 dark:text-zinc-500 px-1">Uploading image…</span>
+            <span className="text-xs text-muted-foreground/70 px-1">Uploading image…</span>
           </>
         )}
       </div>
@@ -251,7 +251,7 @@ export function RichTextEditor({
       >
         <EditorContent
           editor={editor}
-          className="rich-prose text-sm text-zinc-900 dark:text-zinc-100"
+          className="rich-prose text-sm text-foreground"
         />
       </div>
     </div>

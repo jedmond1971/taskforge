@@ -1,7 +1,7 @@
 /**
  * Request/correlation IDs (SECH-114).
  *
- * Imports nothing on purpose: this module is used from src/middleware.ts, which runs on
+ * Imports nothing on purpose: this module is used from src/proxy.ts, which runs on
  * the Edge runtime. `crypto` here is the global Web Crypto, NOT node:crypto — the node
  * builtin is unavailable on Edge.
  */

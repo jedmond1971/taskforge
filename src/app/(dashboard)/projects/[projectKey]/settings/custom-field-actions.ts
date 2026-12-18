@@ -44,12 +44,12 @@ export async function createCustomField(
   await requireOrgRole(orgId, canManageCustomFields);
 
   const name = data.name.trim();
-  if (!name) throw new Error("Field name cannot be empty");
+  if (!name) return { success: false as const, error: "Field name cannot be empty" };
 
   const existing = await prisma.customField.findUnique({
     where: { orgId_name: { orgId, name } },
   });
-  if (existing) throw new Error("A custom field with this name already exists in this organization");
+  if (existing) return { success: false as const, error: "A custom field with this name already exists in this organization" };
 
   const isSelectType = data.type === "SELECT" || data.type === "MULTI_SELECT";
   let options: string[] = [];
@@ -57,7 +57,7 @@ export async function createCustomField(
     const rawOptions = data.options ?? [];
     const trimmed = Array.from(new Set(rawOptions.map((o) => o.trim()).filter(Boolean)));
     if (trimmed.length === 0) {
-      throw new Error("SELECT and MULTI_SELECT fields must have at least one option");
+      return { success: false as const, error: "Add at least one option for a Select or Multi-select field" };
     }
     options = trimmed;
   }
@@ -100,7 +100,7 @@ export async function createCustomField(
   });
 
   revalidatePath(`/projects/${projectKey}/settings`);
-  return { success: true, field };
+  return { success: true as const, field };
 }
 
 export async function updateCustomField(
@@ -124,13 +124,13 @@ export async function updateCustomField(
 
   if (data.name !== undefined) {
     const name = data.name.trim();
-    if (!name) throw new Error("Field name cannot be empty");
+    if (!name) return { success: false as const, error: "Field name cannot be empty" };
 
     const conflict = await prisma.customField.findUnique({
       where: { orgId_name: { orgId, name } },
     });
     if (conflict && conflict.id !== fieldId) {
-      throw new Error("A custom field with this name already exists in this organization");
+      return { success: false as const, error: "A custom field with this name already exists in this organization" };
     }
     updates.name = name;
   }
@@ -140,7 +140,7 @@ export async function updateCustomField(
     if (isSelectType) {
       const trimmed = Array.from(new Set(data.options.map((o) => o.trim()).filter(Boolean)));
       if (trimmed.length === 0) {
-        throw new Error("SELECT and MULTI_SELECT fields must have at least one option");
+        return { success: false as const, error: "Add at least one option for a Select or Multi-select field" };
       }
       updates.options = trimmed;
     }
@@ -174,7 +174,7 @@ export async function updateCustomField(
   });
 
   revalidatePath(`/projects/${projectKey}/settings`);
-  return { success: true };
+  return { success: true as const };
 }
 
 export async function deleteCustomField(
@@ -192,5 +192,5 @@ export async function deleteCustomField(
   await prisma.customField.delete({ where: { id: fieldId } });
 
   revalidatePath(`/projects/${projectKey}/settings`);
-  return { success: true };
+  return { success: true as const };
 }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { toast } from "sonner";
 import { useShortcut } from "@/components/layout/use-shortcut";
+import { actionErrorMessage } from "@/lib/action-error";
 
 interface CommentFormProps {
   projectKey: string;
@@ -41,7 +42,7 @@ export function CommentForm({ projectKey, issueId, currentUserInitial }: Comment
         router.refresh();
       } catch (err) {
         toast.error("Failed to post comment");
-        setError(err instanceof Error ? err.message : "Failed to post comment");
+        setError(actionErrorMessage(err, "Failed to post comment"));
       }
     });
   }
@@ -63,7 +64,7 @@ export function CommentForm({ projectKey, issueId, currentUserInitial }: Comment
           disabled={isPending}
         />
         <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-400 dark:text-zinc-600">Ctrl+Enter to submit</p>
+          <p className="text-xs text-muted-foreground/70">Ctrl+Enter to submit</p>
           <Button
             type="button"
             onClick={handleSubmit}

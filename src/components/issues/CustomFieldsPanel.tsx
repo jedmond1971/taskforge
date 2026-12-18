@@ -4,6 +4,7 @@ import { useState, useTransition, useLayoutEffect, useRef } from "react";
 import { CustomFieldType } from "@prisma/client";
 import { toast } from "sonner";
 import { setCustomFieldValue } from "@/app/(dashboard)/projects/[projectKey]/issues/[issueKey]/custom-field-value-actions";
+import { actionErrorMessage } from "@/lib/action-error";
 
 type CustomField = {
   id: string;
@@ -43,7 +44,7 @@ function initDisplayValues(
 }
 
 const inputClass =
-  "w-full px-2 py-1.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50";
+  "w-full px-2 py-1.5 bg-surface-raised border border-input rounded text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary disabled:opacity-50";
 
 export function CustomFieldsPanel({
   issueId,
@@ -73,7 +74,7 @@ export function CustomFieldsPanel({
         toast.success("Field updated");
         onSaved();
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to update field");
+        toast.error(actionErrorMessage(e, "Failed to update field"));
       }
     });
   }
@@ -86,7 +87,7 @@ export function CustomFieldsPanel({
             const textVal = (values[field.id] as string) ?? "";
             return (
               <div key={field.id}>
-                <p className="text-xs text-zinc-500 font-medium mb-1">{field.name}</p>
+                <p className="text-xs text-muted-foreground font-medium mb-1">{field.name}</p>
                 <textarea
                   ref={(el) => {
                     if (el) textareaRefs.current.set(field.id, el);
@@ -108,7 +109,7 @@ export function CustomFieldsPanel({
                   disabled={isPending || !canEdit}
                   className={inputClass + " resize-none overflow-hidden"}
                 />
-                <p className="text-xs text-zinc-400 mt-0.5 text-right">{textVal.length}/255</p>
+                <p className="text-xs text-muted-foreground/70 mt-0.5 text-right">{textVal.length}/255</p>
               </div>
             );
           }
@@ -116,7 +117,7 @@ export function CustomFieldsPanel({
           case "NUMBER":
             return (
               <div key={field.id}>
-                <p className="text-xs text-zinc-500 font-medium mb-1">{field.name}</p>
+                <p className="text-xs text-muted-foreground font-medium mb-1">{field.name}</p>
                 <input
                   type="number"
                   value={(values[field.id] as string) ?? ""}
@@ -141,7 +142,7 @@ export function CustomFieldsPanel({
           case "DATE":
             return (
               <div key={field.id}>
-                <p className="text-xs text-zinc-500 font-medium mb-1">{field.name}</p>
+                <p className="text-xs text-muted-foreground font-medium mb-1">{field.name}</p>
                 <input
                   type="date"
                   value={(values[field.id] as string) ?? ""}
@@ -168,11 +169,11 @@ export function CustomFieldsPanel({
                     save(field.id, checked);
                   }}
                   disabled={isPending || !canEdit}
-                  className="w-4 h-4 rounded border-zinc-300 text-primary focus:ring-primary disabled:opacity-50"
+                  className="w-4 h-4 rounded border-input text-primary focus:ring-primary disabled:opacity-50"
                 />
                 <label
                   htmlFor={`cf-${field.id}`}
-                  className="text-xs text-zinc-500 font-medium"
+                  className="text-xs text-muted-foreground font-medium"
                 >
                   {field.name}
                 </label>
@@ -182,7 +183,7 @@ export function CustomFieldsPanel({
           case "SELECT":
             return (
               <div key={field.id}>
-                <p className="text-xs text-zinc-500 font-medium mb-1">{field.name}</p>
+                <p className="text-xs text-muted-foreground font-medium mb-1">{field.name}</p>
                 <select
                   value={(values[field.id] as string) ?? ""}
                   onChange={(e) => {
@@ -207,7 +208,7 @@ export function CustomFieldsPanel({
             const selected = (values[field.id] as string[]) ?? [];
             return (
               <div key={field.id}>
-                <p className="text-xs text-zinc-500 font-medium mb-1">{field.name}</p>
+                <p className="text-xs text-muted-foreground font-medium mb-1">{field.name}</p>
                 <div className="space-y-1">
                   {field.options.map((opt) => {
                     const checked = selected.includes(opt);
@@ -227,9 +228,9 @@ export function CustomFieldsPanel({
                             save(field.id, next.length > 0 ? next : null);
                           }}
                           disabled={isPending || !canEdit}
-                          className="w-4 h-4 rounded border-zinc-300 text-primary focus:ring-primary disabled:opacity-50"
+                          className="w-4 h-4 rounded border-input text-primary focus:ring-primary disabled:opacity-50"
                         />
-                        <span className="text-sm text-zinc-700 dark:text-zinc-300">{opt}</span>
+                        <span className="text-sm text-foreground">{opt}</span>
                       </label>
                     );
                   })}

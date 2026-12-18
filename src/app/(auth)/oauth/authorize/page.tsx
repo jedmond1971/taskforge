@@ -20,9 +20,9 @@ const accentLine = (
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8 shadow-2xl">
+    <div className="relative w-full max-w-md bg-surface  rounded-xl p-6 sm:p-8 shadow-2xl">
       {accentLine}
-      <h1 className="text-2xl font-bold text-zinc-900 dark:text-white text-center mb-4">{title}</h1>
+      <h1 className="text-2xl font-bold text-foreground text-center mb-4">{title}</h1>
       {children}
     </div>
   );
@@ -53,7 +53,7 @@ export default async function OAuthAuthorizePage(
   if (!result.ok && !result.redirectable) {
     return (
       <Card title="Connection Request Invalid">
-        <p className="text-zinc-500 dark:text-zinc-400 text-sm text-center">{result.message}</p>
+        <p className="text-muted-foreground text-sm text-center">{result.message}</p>
       </Card>
     );
   }
@@ -100,19 +100,19 @@ export default async function OAuthAuthorizePage(
 
         {memberships.length > 1 ? (
           <div className="mb-6">
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm text-center mb-3">
-              <strong className="text-zinc-700 dark:text-zinc-200">{result.clientName ?? "This application"}</strong>{" "}
+            <p className="text-muted-foreground text-sm text-center mb-3">
+              <strong className="text-foreground">{result.clientName ?? "This application"}</strong>{" "}
               wants to access an organization as{" "}
-              <strong className="text-zinc-700 dark:text-zinc-200">{session.user.email}</strong>.
+              <strong className="text-foreground">{session.user.email}</strong>.
             </p>
-            <label htmlFor="orgId" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+            <label htmlFor="orgId" className="block text-xs font-medium text-muted-foreground mb-1">
               Organization
             </label>
             <select
               id="orgId"
               name="orgId"
               defaultValue={activeOrgId}
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100"
+              className="w-full rounded-lg border border-border-soft bg-surface px-3 py-2 text-sm text-foreground"
             >
               {memberships.map((m) => (
                 <option key={m.orgId} value={m.orgId}>
@@ -122,14 +122,14 @@ export default async function OAuthAuthorizePage(
             </select>
           </div>
         ) : (
-          <p className="text-zinc-500 dark:text-zinc-400 text-sm text-center mb-6">
-            <strong className="text-zinc-700 dark:text-zinc-200">{result.clientName ?? "This application"}</strong>{" "}
-            wants to access your <strong className="text-zinc-700 dark:text-zinc-200">{activeOrgName}</strong> organization as{" "}
-            <strong className="text-zinc-700 dark:text-zinc-200">{session.user.email}</strong>.
+          <p className="text-muted-foreground text-sm text-center mb-6">
+            <strong className="text-foreground">{result.clientName ?? "This application"}</strong>{" "}
+            wants to access your <strong className="text-foreground">{activeOrgName}</strong> organization as{" "}
+            <strong className="text-foreground">{session.user.email}</strong>.
           </p>
         )}
 
-        <ul className="text-sm text-zinc-600 dark:text-zinc-300 space-y-2 mb-8 list-disc list-inside">
+        <ul className="text-sm text-muted-foreground space-y-2 mb-8 list-disc list-inside">
           {scopes.map((scope) => (
             <li key={scope}>{OAUTH_SCOPES[scope]}</li>
           ))}
@@ -139,7 +139,7 @@ export default async function OAuthAuthorizePage(
           <button
             type="submit"
             formAction={denyAuthorization}
-            className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            className="flex-1 rounded-lg border border-border-soft px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-active"
           >
             Deny
           </button>

@@ -82,7 +82,7 @@ export default async function AdminProjectDetailPage(
       {/* Members */}
       <div>
         <h3 className="text-sm font-semibold text-foreground mb-2">Users</h3>
-        <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-hidden">
+        <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-border-soft">

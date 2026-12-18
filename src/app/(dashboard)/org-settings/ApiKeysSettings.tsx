@@ -99,9 +99,12 @@ function CreateKeyDialog({
   const [name, setName] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  // Clear the name each time the dialog opens, adjusted during render (not in an effect).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
     if (open) setName("");
-  }, [open]);
+  }
 
   async function handleSubmit() {
     if (!name.trim()) return;

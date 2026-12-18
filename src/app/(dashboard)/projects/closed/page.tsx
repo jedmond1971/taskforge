@@ -44,8 +44,8 @@ export default async function ClosedProjectsPage() {
   return (
     <div className={PAGE_WIDTH.standard}>
       <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">Closed Projects</h1>
-        <p className="text-zinc-500 text-sm mt-0.5">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Closed Projects</h1>
+        <p className="text-muted-foreground text-sm mt-0.5">
           {projects.length} closed project{projects.length !== 1 ? "s" : ""}
         </p>
       </div>
@@ -63,19 +63,19 @@ export default async function ClosedProjectsPage() {
             return (
               <Card
                 key={project.id}
-                className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 h-full"
+                className="bg-surface border-border-soft h-full"
               >
                 <CardContent className="pt-5">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-zinc-400 dark:bg-zinc-700 flex items-center justify-center flex-shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-muted-foreground/60 flex items-center justify-center flex-shrink-0">
                         <span className="text-sm font-bold text-white">{project.key.slice(0, 2)}</span>
                       </div>
                       <div>
-                        <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">{project.name}</h3>
+                        <h3 className="font-semibold text-foreground">{project.name}</h3>
                         <Badge
                           variant="outline"
-                          className="text-xs border-zinc-300 dark:border-zinc-700 text-zinc-500 mt-0.5"
+                          className="text-xs border-input text-muted-foreground mt-0.5"
                         >
                           {project.key}
                         </Badge>
@@ -84,7 +84,7 @@ export default async function ClosedProjectsPage() {
                     {myRole && (
                       <Badge
                         variant="outline"
-                        className="text-xs border-zinc-300 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400"
+                        className="text-xs border-input text-muted-foreground"
                       >
                         {{ PROJECT_LEAD: "Project Lead", TEAM_MEMBER: "Team Member", VIEWER: "Viewer" }[myRole] ?? myRole}
                       </Badge>
@@ -92,13 +92,13 @@ export default async function ClosedProjectsPage() {
                   </div>
 
                   {project.description && (
-                    <p className="text-zinc-500 dark:text-zinc-400 text-sm mb-4 line-clamp-2">
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
                       {project.description}
                     </p>
                   )}
 
                   <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 text-zinc-500 text-xs">
+                    <div className="flex items-center gap-4 text-muted-foreground text-xs">
                       <span className="flex items-center gap-1.5">
                         <Users className="w-3.5 h-3.5" />
                         {project._count.members} member{project._count.members !== 1 ? "s" : ""}
