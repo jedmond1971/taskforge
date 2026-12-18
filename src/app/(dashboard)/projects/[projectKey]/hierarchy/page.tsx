@@ -16,10 +16,10 @@ export default async function HierarchyPage(props: PageProps) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
+        <h2 className="text-xl sm:text-2xl font-bold text-foreground">
           Hierarchy
         </h2>
-        <p className="text-zinc-500 text-sm">
+        <p className="text-muted-foreground text-sm">
           {issues.length} issue{issues.length !== 1 ? "s" : ""}
         </p>
       </div>

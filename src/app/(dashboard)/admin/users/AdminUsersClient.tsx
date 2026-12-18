@@ -76,10 +76,13 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUser[] }
     return () => clearTimeout(timeout);
   }, [search]);
 
-  // Update users when initialUsers change (e.g. after router.refresh)
-  useEffect(() => {
+  // Take fresh server data after router.refresh. Adjusted during render
+  // (React's "storing information from previous renders"), not in an effect.
+  const [syncedUsers, setSyncedUsers] = useState(initialUsers);
+  if (syncedUsers !== initialUsers) {
+    setSyncedUsers(initialUsers);
     setUsers(initialUsers);
-  }, [initialUsers]);
+  }
 
   const handleCreate = async () => {
     if (!createName || !createEmail || !createPassword) {
@@ -117,6 +120,7 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUser[] }
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search users..."
+            aria-label="Search users"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -129,7 +133,7 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUser[] }
       </div>
 
       {/* Table */}
-      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-hidden">
+      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border-soft">

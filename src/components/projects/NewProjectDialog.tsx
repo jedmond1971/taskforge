@@ -74,9 +74,9 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
     <>
       {triggerEl}
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 sm:max-w-md">
+      <DialogContent className="bg-surface border-border-soft sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-zinc-900 dark:text-zinc-100">Create New Project</DialogTitle>
+          <DialogTitle className="text-foreground">Create New Project</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           {error && (
@@ -85,7 +85,7 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
             </div>
           )}
           <div className="space-y-1.5">
-            <label htmlFor="name" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <label htmlFor="name" className="text-sm font-medium text-foreground">
               Project name
             </label>
             <Input
@@ -93,7 +93,7 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
               name="name"
               required
               placeholder="My Awesome Project"
-              className="bg-zinc-50 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+              className="bg-surface-raised border-input text-foreground placeholder:text-muted-foreground"
               onChange={(e) => {
                 const keyInput = e.currentTarget.form?.querySelector<HTMLInputElement>('[name="key"]');
                 if (keyInput && !keyInput.dataset.touched) {
@@ -106,8 +106,8 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
             />
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="key" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Project key <span className="text-zinc-500 font-normal">(unique identifier)</span>
+            <label htmlFor="key" className="text-sm font-medium text-foreground">
+              Project key <span className="text-muted-foreground font-normal">(unique identifier)</span>
             </label>
             <Input
               id="key"
@@ -115,7 +115,7 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
               required
               placeholder="MAP"
               maxLength={6}
-              className="bg-zinc-50 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 uppercase"
+              className="bg-surface-raised border-input text-foreground placeholder:text-muted-foreground uppercase"
               onInput={(e) => {
                 e.currentTarget.value = e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
                 e.currentTarget.dataset.touched = "true";
@@ -123,7 +123,7 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <label className="text-sm font-medium text-foreground">
               Workflow
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -141,25 +141,25 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
                     "text-left rounded-lg border p-3 transition-colors",
                     workflowMode === opt.value
                       ? "border-primary bg-primary/5"
-                      : "border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                      : "border-input hover:bg-surface-active"
                   )}
                 >
-                  <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{opt.label}</div>
-                  <div className="text-xs text-zinc-500 mt-0.5">{opt.desc}</div>
+                  <div className="text-sm font-medium text-foreground">{opt.label}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{opt.desc}</div>
                 </button>
               ))}
             </div>
-            <p className="text-xs text-zinc-500">This can&apos;t be changed later.</p>
+            <p className="text-xs text-muted-foreground">This can&apos;t be changed later.</p>
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="description" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Description <span className="text-zinc-500 font-normal">(optional)</span>
+            <label htmlFor="description" className="text-sm font-medium text-foreground">
+              Description <span className="text-muted-foreground font-normal">(optional)</span>
             </label>
             <Input
               id="description"
               name="description"
               placeholder="What is this project about?"
-              className="bg-zinc-50 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+              className="bg-surface-raised border-input text-foreground placeholder:text-muted-foreground"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -167,7 +167,7 @@ export function NewProjectDialog({ trigger }: NewProjectDialogProps) {
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
-              className="border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              className="border-input text-foreground hover:bg-surface-active"
             >
               Cancel
             </Button>

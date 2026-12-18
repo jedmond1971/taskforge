@@ -105,12 +105,12 @@ export function AdminOrgsClient({
     return () => clearTimeout(timeout);
   }, [search]);
 
-  useEffect(() => { setOrgs(initialOrgs); }, [initialOrgs]);
-
-  // Auto-generate slug from name
-  useEffect(() => {
-    setCreateSlug(slugify(createName));
-  }, [createName]);
+  // Take fresh server data after router.refresh, adjusted during render (not in an effect).
+  const [syncedOrgs, setSyncedOrgs] = useState(initialOrgs);
+  if (syncedOrgs !== initialOrgs) {
+    setSyncedOrgs(initialOrgs);
+    setOrgs(initialOrgs);
+  }
 
   async function openManageMembers(org: AdminOrg) {
     setManageOrg(org);
@@ -215,6 +215,7 @@ export function AdminOrgsClient({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search organizations..."
+            aria-label="Search organizations"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -227,7 +228,7 @@ export function AdminOrgsClient({
       </div>
 
       {/* Table */}
-      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-hidden">
+      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border-soft">
@@ -297,7 +298,11 @@ export function AdminOrgsClient({
               <Input
                 placeholder="Acme Corp"
                 value={createName}
-                onChange={(e) => setCreateName(e.target.value)}
+                onChange={(e) => {
+                  // Typing a name regenerates the slug, as before; the slug field can still be edited after.
+                  setCreateName(e.target.value);
+                  setCreateSlug(slugify(e.target.value));
+                }}
               />
             </div>
             <div>

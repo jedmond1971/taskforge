@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import { useState, useTransition, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { StatusCategory, IssuePriority, IssueType, IssueLinkType, DocPageType, CustomFieldType } from "@prisma/client";
 import { updateIssue, deleteIssue, setIssueParent } from "@/app/(dashboard)/projects/[projectKey]/actions";
 import { CATEGORY_COLOR, PRIORITY_CONFIG, TYPE_CONFIG } from "@/lib/issue-utils";
 import { Pencil, Trash2, Check, X, ChevronRight, Plus, Link2 } from "lucide-react";
+import { CopyIssueLink } from "./CopyIssueLink";
 import { IssueTypeIcon } from "@/components/icons/IssueTypeIcon";
 import { LabelInput } from "@/components/issues/LabelInput";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ import { CustomFieldsPanel } from "@/components/issues/CustomFieldsPanel";
 import { StatusChip, MetaChip } from "@/components/ui/badge";
 import { MonoMeta } from "@/components/ui/mono-meta";
 import { PropertyRow } from "@/components/ui/property-row";
+import { actionErrorMessage } from "@/lib/action-error";
 
 type User = { id: string; name: string; avatarUrl: string | null };
 type ActivityLog = {
@@ -149,7 +151,7 @@ function EditableTitle({ value, issueId, projectKey, onSaved, canEdit }: {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="flex-1 text-2xl sm:text-3xl font-bold tracking-tight bg-surface-raised border border-primary rounded px-2 py-1 text-foreground focus:outline-none"
-          onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") { setTitle(value); setEditing(false); } }}
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat) save(); if (e.key === "Escape") { setTitle(value); setEditing(false); } }}
           autoFocus
         />
         <button onClick={save} disabled={isPending} className="p-1 text-success hover:opacity-80"><Check className="w-4 h-4" /></button>
@@ -164,7 +166,9 @@ function EditableTitle({ value, issueId, projectKey, onSaved, canEdit }: {
       {canEdit && (
         <button
           onClick={() => setEditing(true)}
-          className="p-1 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity mt-1"
+          aria-label="Edit title"
+          title="Edit title"
+          className="p-1 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity mt-1"
         >
           <Pencil className="w-3.5 h-3.5" />
         </button>
@@ -240,18 +244,18 @@ function SubIssueRow({ subIssue, projectKey }: { subIssue: SubIssue; projectKey:
   return (
     <Link
       href={`/projects/${projectKey}/issues/${subIssue.key}`}
-      className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/60 transition-colors group"
+      className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-surface-active transition-colors group"
     >
       <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${statusCfg.color} ${statusCfg.bg} whitespace-nowrap`}>
         {subIssue.projectStatus.name}
       </span>
       <span className="font-mono text-xs text-primary shrink-0">{subIssue.key}</span>
-      <span className="text-sm text-zinc-700 dark:text-zinc-300 flex-1 truncate group-hover:text-zinc-900 dark:group-hover:text-zinc-100">
+      <span className="text-sm text-foreground flex-1 truncate group-hover:text-foreground">
         {subIssue.title}
       </span>
-      <span className="text-xs text-zinc-400 dark:text-zinc-600 shrink-0">{priorityCfg.label}</span>
+      <span className="text-xs text-muted-foreground/70 shrink-0">{priorityCfg.label}</span>
       {subIssue.assignee && (
-        <span className="text-xs text-zinc-400 dark:text-zinc-500 shrink-0 hidden sm:block">{subIssue.assignee.name}</span>
+        <span className="text-xs text-muted-foreground/70 shrink-0 hidden sm:block">{subIssue.assignee.name}</span>
       )}
     </Link>
   );
@@ -275,7 +279,12 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
     issue.dueDate ? new Date(issue.dueDate).toISOString().split("T")[0] : ""
   );
 
-  useEffect(() => { setLabels(issue.labels); }, [issue.labels]);
+  // Take refreshed labels from the server, adjusted during render (not in an effect).
+  const [syncedLabels, setSyncedLabels] = useState(issue.labels);
+  if (syncedLabels !== issue.labels) {
+    setSyncedLabels(issue.labels);
+    setLabels(issue.labels);
+  }
 
   const currentUserInitial = currentUserName.charAt(0).toUpperCase();
 
@@ -306,11 +315,15 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
     setSubIssueLinkPickerOpen(false);
     startTransition(async () => {
       try {
-        await setIssueParent(projectKey, selected.id, issue.id);
+        const result = await setIssueParent(projectKey, selected.id, issue.id);
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         toast.success("Issue added as sub-issue");
         refresh();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to add sub-issue");
+        toast.error(actionErrorMessage(err, "Failed to add sub-issue"));
       }
     });
   }
@@ -414,7 +427,10 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
           </span>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <MonoMeta className="text-sm">{issue.key}</MonoMeta>
+              <span className="inline-flex items-center gap-0.5">
+                <MonoMeta className="text-sm">{issue.key}</MonoMeta>
+                <CopyIssueLink issueKey={issue.key} projectKey={projectKey} />
+              </span>
               <StatusChip category={issue.projectStatus.category} label={issue.projectStatus.name} />
               <MetaChip priority={issue.priority} label={PRIORITY_CONFIG[issue.priority].label} />
             </div>
@@ -435,11 +451,11 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
           {/* Description */}
           <div ref={descriptionRef}>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Description</h3>
+              <h3 className="text-sm font-medium text-muted-foreground">Description</h3>
               {!editingDesc && canEdit && (
                 <button
                   onClick={() => setEditingDesc(true)}
-                  className="text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 flex items-center gap-1"
+                  className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
                 >
                   <Pencil className="w-3 h-3" /> Edit
                 </button>
@@ -458,7 +474,7 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
                   <button onClick={saveDescription} disabled={isPending} className="flex items-center gap-1 px-3 py-1 bg-primary hover:bg-primary/90 text-primary-foreground text-xs rounded-lg transition-colors disabled:opacity-50">
                     <Check className="w-3.5 h-3.5" /> Save
                   </button>
-                  <button onClick={() => { setDescription(issue.description ?? ""); setEditingDesc(false); }} className="flex items-center gap-1 px-3 py-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-xs border border-zinc-300 dark:border-zinc-700 rounded-lg">
+                  <button onClick={() => { setDescription(issue.description ?? ""); setEditingDesc(false); }} className="flex items-center gap-1 px-3 py-1 text-muted-foreground hover:text-foreground text-xs border border-input rounded-lg">
                     <X className="w-3.5 h-3.5" /> Cancel
                   </button>
                 </div>
@@ -466,12 +482,12 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
             ) : (
               <div
                 onClick={canEdit ? () => setEditingDesc(true) : undefined}
-                className={`min-h-[60px] p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 transition-colors${canEdit ? " cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-700" : ""}`}
+                className={`min-h-[60px] p-3 rounded-lg bg-surface-raised border border-border-soft transition-colors${canEdit ? " cursor-pointer hover:border-input" : ""}`}
               >
                 {issue.description ? (
                   <RichTextDisplay content={issue.description} />
                 ) : (
-                  <p className="text-sm text-zinc-400 dark:text-zinc-600 italic">
+                  <p className="text-sm text-muted-foreground/70 italic">
                     {canEdit ? "Click to add a description..." : "No description."}
                   </p>
                 )}
@@ -482,10 +498,10 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
           {/* Sub-Issues */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+              <h3 className="text-sm font-medium text-muted-foreground">
                 Sub-Issues
                 {issue.children.length > 0 && (
-                  <span className="ml-2 text-xs text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5 font-mono">
+                  <span className="ml-2 text-xs text-muted-foreground/70 bg-muted rounded px-1.5 py-0.5 font-mono">
                     {issue.children.length}
                   </span>
                 )}
@@ -494,14 +510,14 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setSubIssueLinkPickerOpen(true)}
-                    className="flex items-center gap-1 text-xs text-zinc-500 hover:text-primary/80 transition-colors"
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary/80 transition-colors"
                   >
                     <Link2 className="w-3.5 h-3.5" />
                     Link existing issue
                   </button>
                   <button
                     onClick={() => setSubIssueDialogOpen(true)}
-                    className="flex items-center gap-1 text-xs text-zinc-500 hover:text-primary/80 transition-colors"
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary/80 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add sub-issue
@@ -519,13 +535,13 @@ export function IssueDetail({ issue, members, statuses, projectKey, currentUserI
                 onClose={() => setSubIssueLinkPickerOpen(false)}
               />
             )}
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+            <div className="rounded-lg border border-border-soft overflow-hidden">
               {issue.children.length === 0 ? (
-                <p className="text-sm text-zinc-400 dark:text-zinc-600 italic px-3 py-3">
+                <p className="text-sm text-muted-foreground/70 italic px-3 py-3">
                   No sub-issues yet.{canEdit ? " Click \"Add sub-issue\" to create one." : ""}
                 </p>
               ) : (
-                <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                <div className="divide-y divide-border-soft">
                   {issue.children.map((child) => (
                     <SubIssueRow key={child.id} subIssue={child} projectKey={projectKey} />
                   ))}

@@ -67,7 +67,7 @@ export function RichTextDisplay({ content, className = "", onHeadingsExtracted }
   return (
     <div
       ref={containerRef}
-      className={`rich-prose text-sm text-zinc-700 dark:text-zinc-300 ${className}`}
+      className={`rich-prose text-sm text-foreground ${className}`}
       dangerouslySetInnerHTML={{ __html: normalizeRichTextContent(content) }}
     />
   );

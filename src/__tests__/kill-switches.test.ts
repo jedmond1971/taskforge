@@ -139,7 +139,7 @@ describe("route inventory", () => {
 });
 
 describe("middleware wiring", () => {
-  const SRC = fs.readFileSync(path.join(__dirname, "..", "middleware.ts"), "utf8");
+  const SRC = fs.readFileSync(path.join(__dirname, "..", "proxy.ts"), "utf8");
   it("consults the switches and answers 503 before any handler or auth redirect", () => {
     expect(SRC).toMatch(/blockedBySwitch\(/);
     expect(SRC).toMatch(/status:\s*503/);

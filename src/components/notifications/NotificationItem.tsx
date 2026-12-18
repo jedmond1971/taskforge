@@ -4,12 +4,15 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { markNotificationRead } from "@/app/(dashboard)/notifications/actions";
 import { MonoMeta } from "@/components/ui/mono-meta";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
-type NotificationItemData = {
+export type NotificationItemData = {
   id: string;
   message: string;
   read: boolean;
   createdAt: Date;
+  // Who caused it; null for older rows and system notifications.
+  actor?: { name: string; avatarUrl: string | null } | null;
   issue: {
     key: string;
     project: { key: string };
@@ -46,6 +49,14 @@ export function NotificationItem({ notification, onRead }: NotificationItemProps
         <span className="mt-1.5 flex-shrink-0 w-2 h-2 rounded-full bg-primary" />
       )}
       {notification.read && <span className="mt-1.5 flex-shrink-0 w-2 h-2" />}
+      {notification.actor && (
+        <Avatar className="w-7 h-7 flex-shrink-0" title={notification.actor.name}>
+          <AvatarImage src={notification.actor.avatarUrl ?? undefined} alt="" />
+          <AvatarFallback className="bg-primary text-primary-foreground text-xs font-semibold">
+            {notification.actor.name.trim().charAt(0).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      )}
       <div className="flex-1 min-w-0">
         <p className="text-sm text-foreground leading-snug">
           {notification.message}

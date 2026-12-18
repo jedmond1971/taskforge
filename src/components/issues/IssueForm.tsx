@@ -9,7 +9,11 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { PRIORITY_CONFIG, TYPE_CONFIG } from "@/lib/issue-utils";
 import { LabelInput } from "@/components/issues/LabelInput";
+import { ParentField } from "@/components/issues/ParentField";
+import type { PickerIssue } from "@/components/issues/ParentPicker";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { descriptionTemplate, isUntouchedDescription } from "@/lib/issue-templates";
+import { actionErrorMessage } from "@/lib/action-error";
 
 type ProjectStatus = {
   id: string;
@@ -76,9 +80,24 @@ export function IssueForm({
   // "Create another" (UX review #8): after a create, keep the dialog open with
   // type, status, priority, assignee, labels and due date kept, title and
   // description cleared. editorKey remounts the rich-text editor to empty it.
+  // Parent picker (UX review #8): only when creating, and only when the caller
+  // didn't fix the parent already (the "add child issue" flows pass parentId).
+  // "Create another" keeps it, so several children can be added in a row.
+  const [parent, setParent] = useState<PickerIssue | null>(null);
+  const showParentField = !issue && !parentId;
   const [createAnother, setCreateAnother] = useState(false);
   const [editorKey, setEditorKey] = useState(0);
   const [createdCount, setCreatedCount] = useState(0);
+
+  // Description template per type (UX review #8), creating only. Swapping the
+  // type swaps the template while the description is empty or an unfilled
+  // template; text the user typed is never replaced.
+  function changeType(next: IssueType) {
+    setType(next);
+    if (issue || !isUntouchedDescription(description)) return;
+    setDescription(descriptionTemplate(next));
+    setEditorKey((k) => k + 1);
+  }
 
   const selectClass = "w-full px-3 py-2 border border-input bg-transparent rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary";
 
@@ -106,20 +125,20 @@ export function IssueForm({
         } else {
           const created = await createIssue(projectKey, {
             title: title.trim(),
-            description: description || undefined,
+            description: isUntouchedDescription(description) ? undefined : description,
             statusId,
             priority,
             type,
             assigneeId: assigneeId || undefined,
             labels,
             dueDate: dueDateValue ?? undefined,
-            parentId: parentId ?? null,
+            parentId: parentId ?? parent?.id ?? null,
           });
           const key = created?.issue?.key;
           toast.success(key ? `Created ${key}` : "Issue created");
           if (createAnother) {
             setTitle("");
-            setDescription("");
+            setDescription(descriptionTemplate(type));
             setEditorKey((k) => k + 1);
             setCreatedCount((n) => n + 1);
             router.refresh();
@@ -130,8 +149,8 @@ export function IssueForm({
         onSuccess?.();
         router.refresh();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Something went wrong");
-        setError(err instanceof Error ? err.message : "Something went wrong");
+        toast.error(actionErrorMessage(err, "Something went wrong"));
+        setError(actionErrorMessage(err, "Something went wrong"));
       }
     });
   }
@@ -198,7 +217,7 @@ export function IssueForm({
           <label className="text-sm font-medium text-foreground">Type</label>
           <select
             value={type}
-            onChange={(e) => setType(e.target.value as IssueType)}
+            onChange={(e) => changeType(e.target.value as IssueType)}
             className={selectClass}
           >
             {(Object.keys(TYPE_CONFIG) as IssueType[]).map((t) => (
@@ -231,6 +250,13 @@ export function IssueForm({
           className={selectClass}
         />
       </div>
+
+      {showParentField && (
+        <div className="space-y-1.5">
+          <label className="text-sm font-medium text-foreground">Parent</label>
+          <ParentField projectKey={projectKey} value={parent} onChange={setParent} disabled={isPending} />
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <label className="text-sm font-medium text-foreground">Labels</label>

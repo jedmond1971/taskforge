@@ -3,7 +3,7 @@
  *
  * Each switch is an env var that is ON unless set to an explicit "off" value, so an
  * unset variable never changes production behaviour. Flipping one in Railway is a
- * variable change + redeploy — no code change. Enforcement is in src/middleware.ts, which
+ * variable change + redeploy — no code change. Enforcement is in src/proxy.ts, which
  * answers 503 before any handler runs, so a disabled surface has no partial side effects
  * (no DB write, no S3 write, no token minted).
  *

@@ -274,7 +274,7 @@ export function DocsSidebarLayout({
   return (
     <div className="flex -m-4 sm:-m-6">
       {/* Sidebar — desktop only */}
-      <aside className="hidden md:flex flex-col w-60 shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 min-h-[calc(100vh-12rem)]">
+      <aside className="hidden md:flex flex-col w-60 shrink-0 border-r border-border-soft bg-surface min-h-[calc(100vh-12rem)]">
         {/* Closed banner */}
         {isClosed && (
           <div className="flex items-center gap-1.5 px-3 py-2 bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800 shrink-0">
@@ -283,19 +283,20 @@ export function DocsSidebarLayout({
           </div>
         )}
         {/* Search */}
-        <div className="p-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
+        <div className="p-3 border-b border-border-soft shrink-0">
           <DocsSearchBar projectKey={projectKey} />
         </div>
 
         {/* Create */}
         {canEdit && (
-          <div className="p-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
+          <div className="p-3 border-b border-border-soft shrink-0">
             <CreateDocItemButtons projectKey={projectKey} variant="sidebar" />
           </div>
         )}
 
         {/* Nav tree */}
         <DndContext
+          id="docs-sidebar-dnd"
           sensors={sensors}
           collisionDetection={customCollision}
           onDragStart={handleDragStart}
@@ -309,7 +310,7 @@ export function DocsSidebarLayout({
               className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors ${
                 isDocsHome
                   ? "bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 font-medium"
-                  : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+                  : "text-muted-foreground hover:bg-surface-active hover:text-foreground"
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 flex-shrink-0" />
@@ -330,7 +331,7 @@ export function DocsSidebarLayout({
                 ))}
               </SortableContext>
               {canEdit && localPages.length === 0 && (
-                <p className="px-2 py-2 text-xs text-zinc-400 dark:text-zinc-600 italic border border-dashed border-zinc-200 dark:border-zinc-700 rounded-md text-center">
+                <p className="px-2 py-2 text-xs text-muted-foreground/70 italic border border-dashed border-border-soft rounded-md text-center">
                   Drop here to remove from a section
                 </p>
               )}
@@ -346,7 +347,7 @@ export function DocsSidebarLayout({
               >
                 <button
                   onClick={() => toggleSection(section.id)}
-                  className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-600 dark:hover:text-zinc-400 transition-colors"
+                  className="w-full flex items-center gap-1.5 px-2 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wide text-muted-foreground/70 hover:bg-surface-active hover:text-foreground transition-colors"
                 >
                   {expandedSections[section.id] ? (
                     <ChevronDown className="w-3 h-3 flex-shrink-0" />
@@ -361,7 +362,7 @@ export function DocsSidebarLayout({
                   <div className="ml-4 mt-0.5 space-y-0.5">
                     <SortableContext items={section.pages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
                       {section.pages.length === 0 ? (
-                        <p className="px-2 py-1 text-xs text-zinc-400 italic">No pages</p>
+                        <p className="px-2 py-1 text-xs text-muted-foreground/70 italic">No pages</p>
                       ) : (
                         section.pages.map((page) => (
                           <SortableSidebarPageItem
@@ -383,7 +384,7 @@ export function DocsSidebarLayout({
           {/* Drag overlay — the floating item shown while dragging */}
           <DragOverlay dropAnimation={{ duration: 150, easing: "ease" }}>
             {activePage && (
-              <div className="flex items-center gap-2 px-2 py-1.5 rounded-md text-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-2xl shadow-black/30 cursor-grabbing">
+              <div className="flex items-center gap-2 px-2 py-1.5 rounded-md text-sm bg-surface border border-border-soft shadow-2xl shadow-black/30 cursor-grabbing">
                 <DocTypeIcon type={activePage.type} mimeType={activePage.mimeType} size={14} />
                 <span className="truncate">{activePage.title}</span>
               </div>
@@ -391,7 +392,7 @@ export function DocsSidebarLayout({
           </DragOverlay>
 
           {isSaving && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-4 py-2 text-xs text-zinc-700 dark:text-zinc-300 flex items-center gap-2 shadow-lg z-50">
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-surface border border-border-soft rounded-lg px-4 py-2 text-xs text-foreground flex items-center gap-2 shadow-lg z-50">
               <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
               Saving...
             </div>
@@ -400,7 +401,7 @@ export function DocsSidebarLayout({
 
         {/* Footer: visibility */}
         {canManage && (
-          <div className="p-3 border-t border-zinc-100 dark:border-zinc-800 shrink-0">
+          <div className="p-3 border-t border-border-soft shrink-0">
             <DocVisibilityToggle
               projectKey={projectKey}
               initialIsPublic={isPublic}
@@ -491,7 +492,7 @@ function SidebarPageItem({
       className={`flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors ${
         isActive
           ? "bg-orange-50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 font-medium"
-          : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100"
+          : "text-muted-foreground hover:bg-surface-active hover:text-foreground"
       }`}
     >
       <DocTypeIcon type={page.type} mimeType={page.mimeType} size={14} />

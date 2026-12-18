@@ -53,7 +53,7 @@ function relationshipLabel(linkType: IssueLinkType, direction: "outgoing" | "inc
 }
 
 function relationshipChipColor(linkType: IssueLinkType, direction: "outgoing" | "incoming") {
-  if (linkType === "RELATES_TO") return "bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400";
+  if (linkType === "RELATES_TO") return "bg-muted text-muted-foreground";
   if (direction === "outgoing") return "bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400";
   return "bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400";
 }
@@ -86,33 +86,38 @@ function IssueLinkPickerDialog({
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (!query.trim()) {
-      setResults([]);
-      return;
-    }
+    // An empty query shows no results (derived below), so there is nothing to fetch.
+    if (!query.trim()) return;
+    let stale = false;
     debounceRef.current = setTimeout(async () => {
       setLoading(true);
       try {
         const issues = await searchIssuesForLinking(projectKey, query, issueId);
-        setResults(issues.filter((i) => !existingLinkIssueIds.has(i.id)));
+        if (!stale) setResults(issues.filter((i) => !existingLinkIssueIds.has(i.id)));
       } catch {
-        setResults([]);
+        if (!stale) setResults([]);
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     }, 250);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+    return () => {
+      // A newer query supersedes this one: drop its response if it arrives late.
+      stale = true;
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, [query, projectKey, issueId, existingLinkIssueIds]);
+
+  const shown = query.trim() ? results : [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-xl w-full max-w-md">
-        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-          <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Link an issue</h3>
+      <div className="relative bg-surface border border-border-soft rounded-xl shadow-xl w-full max-w-md">
+        <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b border-border-soft">
+          <h3 className="text-sm font-semibold text-foreground">Link an issue</h3>
           <button
             onClick={onClose}
-            className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 rounded"
+            className="p-1 text-muted-foreground/70 hover:text-foreground rounded"
           >
             <X className="w-4 h-4" />
           </button>
@@ -128,7 +133,7 @@ function IssueLinkPickerDialog({
                 className={`flex-1 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
                   linkType === type
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-600"
+                    : "border-border-soft text-muted-foreground hover:border-input"
                 }`}
               >
                 {type === "RELATES_TO" ? "Relates to" : "Blocks"}
@@ -137,34 +142,34 @@ function IssueLinkPickerDialog({
           </div>
 
           {/* Search */}
-          <div className="flex items-center gap-2 px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg">
-            <Search className="w-3.5 h-3.5 text-zinc-400 flex-shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-2 bg-surface-raised border border-border-soft rounded-lg">
+            <Search className="w-3.5 h-3.5 text-muted-foreground/70 flex-shrink-0" />
             <input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by key or title…"
-              className="flex-1 bg-transparent text-sm text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 outline-none"
+              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
             />
           </div>
         </div>
 
         <div className="px-2 pb-3 max-h-64 overflow-y-auto">
-          {loading ? (
-            <p className="text-center text-sm text-zinc-400 py-6">Searching…</p>
+          {loading && query.trim() ? (
+            <p className="text-center text-sm text-muted-foreground/70 py-6">Searching…</p>
           ) : !query.trim() ? (
-            <p className="text-center text-sm text-zinc-400 py-6">Type to search for an issue.</p>
-          ) : results.length === 0 ? (
-            <p className="text-center text-sm text-zinc-400 py-6">No matching issues found.</p>
+            <p className="text-center text-sm text-muted-foreground/70 py-6">Type to search for an issue.</p>
+          ) : shown.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground/70 py-6">No matching issues found.</p>
           ) : (
-            results.map((issue) => (
+            shown.map((issue) => (
               <button
                 key={issue.id}
                 onClick={() => onLink(issue, linkType)}
-                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-left"
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-surface-active transition-colors text-left"
               >
-                <span className="text-xs font-mono text-zinc-400 shrink-0">{issue.key}</span>
-                <span className="text-sm text-zinc-700 dark:text-zinc-300 flex-1 truncate">{issue.title}</span>
+                <span className="text-xs font-mono text-muted-foreground/70 shrink-0">{issue.key}</span>
+                <span className="text-sm text-foreground flex-1 truncate">{issue.title}</span>
                 <StatusBadge status={issue.projectStatus} className="shrink-0" />
               </button>
             ))
@@ -186,9 +191,12 @@ export function LinkedIssuesSection({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
+  // Take refreshed links from the server, adjusted during render (not in an effect).
+  const [synced, setSynced] = useState({ initialOutgoing, initialIncoming });
+  if (synced.initialOutgoing !== initialOutgoing || synced.initialIncoming !== initialIncoming) {
+    setSynced({ initialOutgoing, initialIncoming });
     setLinks(normalize(initialOutgoing, initialIncoming));
-  }, [initialOutgoing, initialIncoming]);
+  }
 
   function handleLink(issue: LinkedIssue, linkType: IssueLinkType) {
     setPickerOpen(false);
@@ -238,10 +246,10 @@ export function LinkedIssuesSection({
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          <h3 className="text-sm font-medium text-muted-foreground">
             Linked Issues
             {links.length > 0 && (
-              <span className="ml-2 text-xs text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5 font-mono">
+              <span className="ml-2 text-xs text-muted-foreground/70 bg-muted rounded px-1.5 py-0.5 font-mono">
                 {links.length}
               </span>
             )}
@@ -250,7 +258,7 @@ export function LinkedIssuesSection({
             <button
               onClick={() => setPickerOpen(true)}
               disabled={isPending}
-              className="flex items-center gap-1 text-xs text-zinc-500 hover:text-primary/80 transition-colors disabled:opacity-50"
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary/80 transition-colors disabled:opacity-50"
             >
               <Plus className="w-3.5 h-3.5" />
               Link an issue
@@ -258,16 +266,16 @@ export function LinkedIssuesSection({
           )}
         </div>
 
-        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+        <div className="rounded-lg border border-border-soft overflow-hidden">
           {links.length === 0 ? (
-            <p className="text-sm text-zinc-400 dark:text-zinc-600 italic px-3 py-3">
+            <p className="text-sm text-muted-foreground/70 italic px-3 py-3">
               No linked issues.{canEdit ? " Click \"Link an issue\" to add one." : ""}
             </p>
           ) : (
-            <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
+            <div className="divide-y divide-border-soft">
               {links.map((link) => (
                 <div key={link.id} className="flex items-center gap-2.5 px-3 py-2 group">
-                  <Link2 className="w-3.5 h-3.5 text-zinc-300 dark:text-zinc-600 flex-shrink-0" />
+                  <Link2 className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0" />
                   <span
                     className={`text-xs font-medium px-1.5 py-0.5 rounded shrink-0 ${relationshipChipColor(link.linkType, link.direction)}`}
                   >
@@ -275,13 +283,13 @@ export function LinkedIssuesSection({
                   </span>
                   <Link
                     href={`/projects/${projectKey}/issues/${link.issue.key}`}
-                    className="text-xs font-mono text-zinc-400 hover:text-primary/80 shrink-0"
+                    className="text-xs font-mono text-muted-foreground/70 hover:text-primary/80 shrink-0"
                   >
                     {link.issue.key}
                   </Link>
                   <Link
                     href={`/projects/${projectKey}/issues/${link.issue.key}`}
-                    className="flex-1 text-sm text-zinc-700 dark:text-zinc-300 hover:text-primary/80 hover:underline truncate"
+                    className="flex-1 text-sm text-foreground hover:text-primary/80 hover:underline truncate"
                   >
                     {link.issue.title}
                   </Link>
@@ -290,7 +298,7 @@ export function LinkedIssuesSection({
                     <button
                       onClick={() => handleUnlink(link.id)}
                       disabled={isPending || link.id.startsWith("temp-")}
-                      className="p-0.5 text-zinc-300 dark:text-zinc-600 hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all disabled:opacity-50"
+                      className="p-0.5 text-muted-foreground/40 hover:text-red-500 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all disabled:opacity-50"
                       title="Remove link"
                     >
                       <X className="w-3.5 h-3.5" />

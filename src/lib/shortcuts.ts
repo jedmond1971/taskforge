@@ -31,9 +31,14 @@ export const SHORTCUTS: ShortcutDef[] = [
   { id: "go-board", keys: ["G", "B"], description: "Go to Board", scope: "Project" },
   { id: "go-issues", keys: ["G", "I"], description: "Go to Issues", scope: "Project" },
   { id: "go-docs", keys: ["G", "D"], description: "Go to Docs", scope: "Project" },
+  { id: "list-next", keys: ["J"], description: "Next issue in the list", scope: "Project" },
+  { id: "list-prev", keys: ["K"], description: "Previous issue in the list", scope: "Project" },
+  { id: "list-open", keys: ["Enter"], description: "Open the highlighted issue", scope: "Project" },
+  { id: "list-select", keys: ["X"], description: "Select the highlighted issue (bulk edit)", scope: "Project" },
   { id: "edit-description", keys: ["E"], description: "Edit the description", scope: "Issue" },
   { id: "comment", keys: ["C"], description: "Write a comment", scope: "Issue" },
   { id: "assign", keys: ["A"], description: "Change the assignee", scope: "Issue" },
+  { id: "copy-link", keys: ["Y"], description: "Copy a link to the issue", scope: "Issue" },
 ];
 
 /** How long after "G" the second key of a go-to chord is still accepted. */

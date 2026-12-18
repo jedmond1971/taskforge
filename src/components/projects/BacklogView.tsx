@@ -338,6 +338,7 @@ export function BacklogView({
       )}
 
       <DndContext
+        id="backlog-dnd"
         sensors={sensors}
         collisionDetection={collisionDetection}
         onDragStart={handleDragStart}

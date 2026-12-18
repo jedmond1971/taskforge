@@ -68,13 +68,13 @@ function IssueRow({
 
   return (
     <>
-      <tr className="border-b border-zinc-100 dark:border-zinc-800/50 hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors">
+      <tr className="border-b border-border-soft hover:bg-surface-active transition-colors">
         <td className="py-2.5 pr-3" style={{ paddingLeft: `${12 + depth * 20}px` }}>
           <div className="flex items-center gap-1 min-w-0">
             {hasChildren ? (
               <button
                 onClick={() => onToggle(issue.id)}
-                className="flex-shrink-0 p-0.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+                className="flex-shrink-0 p-0.5 rounded text-muted-foreground/70 hover:text-foreground hover:bg-surface-active transition-colors"
                 aria-label={isCollapsed ? "Expand" : "Collapse"}
               >
                 {isCollapsed ? (
@@ -91,18 +91,18 @@ function IssueRow({
             </span>
             <Link
               href={`/projects/${projectKey}/issues/${issue.key}`}
-              className="flex-shrink-0 font-mono text-xs text-zinc-400 dark:text-zinc-500 mr-2 hover:text-primary/80"
+              className="flex-shrink-0 font-mono text-xs text-muted-foreground/70 mr-2 hover:text-primary/80"
             >
               {issue.key}
             </Link>
             <Link
               href={`/projects/${projectKey}/issues/${issue.key}`}
-              className="text-sm text-zinc-900 dark:text-zinc-100 truncate hover:text-primary/80"
+              className="text-sm text-foreground truncate hover:text-primary/80"
             >
               {issue.title}
             </Link>
             {hasChildren && (
-              <span className="flex-shrink-0 ml-1.5 text-xs text-zinc-400 dark:text-zinc-500 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-full px-1.5 py-px">
+              <span className="flex-shrink-0 ml-1.5 text-xs text-muted-foreground/70 bg-muted border border-border-soft rounded-full px-1.5 py-px">
                 {descendantCount}
               </span>
             )}
@@ -125,12 +125,12 @@ function IssueRow({
                   {issue.assignee.name.charAt(0)}
                 </span>
               </div>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-[80px]">
+              <span className="text-xs text-muted-foreground truncate max-w-[80px]">
                 {issue.assignee.name}
               </span>
             </div>
           ) : (
-            <span className="text-xs text-zinc-400 dark:text-zinc-600">Unassigned</span>
+            <span className="text-xs text-muted-foreground/70">Unassigned</span>
           )}
         </td>
       </tr>
@@ -172,11 +172,11 @@ export function HierarchyView({ issues, projectKey }: HierarchyViewProps) {
   if (issues.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 py-16">
-        <Layers className="w-12 h-12 text-zinc-300 dark:text-zinc-700" />
-        <p className="text-lg font-medium text-zinc-500">No issues yet</p>
-        <p className="text-sm text-zinc-400 dark:text-zinc-600">
+        <Layers className="w-12 h-12 text-muted-foreground/40" />
+        <p className="text-lg font-medium text-muted-foreground">No issues yet</p>
+        <p className="text-sm text-muted-foreground/70">
           Press{" "}
-          <kbd className="px-1.5 py-0.5 text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded">
+          <kbd className="px-1.5 py-0.5 text-xs font-mono bg-muted border border-border-soft rounded">
             N
           </kbd>{" "}
           to create your first issue
@@ -186,15 +186,15 @@ export function HierarchyView({ issues, projectKey }: HierarchyViewProps) {
   }
 
   return (
-    <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-x-auto">
+    <div className="bg-surface shadow-[var(--shadow-panel)] rounded-lg overflow-x-auto">
       <table className="w-full text-sm min-w-[640px]">
         <thead>
-          <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
-            <th className="text-left px-3 py-2.5 text-xs font-medium text-zinc-500 w-full">Title</th>
-            <th className="text-left px-3 py-2.5 text-xs font-medium text-zinc-500 w-28">Status</th>
-            <th className="text-left px-3 py-2.5 text-xs font-medium text-zinc-500 w-24">Priority</th>
-            <th className="text-center px-3 py-2.5 text-xs font-medium text-zinc-500 w-12">Type</th>
-            <th className="text-left px-3 py-2.5 text-xs font-medium text-zinc-500 w-28">Assignee</th>
+          <tr className="border-b border-border-soft bg-surface-raised">
+            <th className="text-left px-3 py-2.5 text-xs font-medium text-muted-foreground w-full">Title</th>
+            <th className="text-left px-3 py-2.5 text-xs font-medium text-muted-foreground w-28">Status</th>
+            <th className="text-left px-3 py-2.5 text-xs font-medium text-muted-foreground w-24">Priority</th>
+            <th className="text-center px-3 py-2.5 text-xs font-medium text-muted-foreground w-12">Type</th>
+            <th className="text-left px-3 py-2.5 text-xs font-medium text-muted-foreground w-28">Assignee</th>
           </tr>
         </thead>
         <tbody>
@@ -212,10 +212,10 @@ export function HierarchyView({ issues, projectKey }: HierarchyViewProps) {
 
           {unparented.length > 0 && (
             <>
-              <tr className="bg-zinc-50 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
+              <tr className="bg-surface-raised border-b border-border-soft">
                 <td
                   colSpan={5}
-                  className="px-3 py-2 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+                  className="px-3 py-2 text-xs font-medium text-muted-foreground"
                 >
                   <div className="flex items-center gap-1.5">
                     <Link2Off className="w-3.5 h-3.5" />

@@ -166,7 +166,7 @@ export function ScreenLayoutSettings({ projectKey }: { projectKey: string }) {
             : "No custom fields apply to this project yet."}
         </p>
       ) : (
-        <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+        <DndContext id="screen-layout-dnd" sensors={sensors} onDragEnd={handleDragEnd}>
           <SortableContext items={visible.map((f) => f.id)} strategy={verticalListSortingStrategy}>
             <div className="space-y-1.5">
               {visible.map((f) => (

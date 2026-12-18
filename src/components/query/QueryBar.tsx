@@ -466,6 +466,7 @@ export function QueryBar({
             <input
               ref={inputRef}
               type="text"
+              aria-label="Search query"
               value={query}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { IssuePickerDialog, type PickerIssue } from "@/components/issues/ParentPicker";
 import { IssueTypeIcon } from "@/components/icons/IssueTypeIcon";
 import { bulkUpdateIssueFields, type BulkIssueUpdates } from "@/app/(dashboard)/projects/[projectKey]/actions";
+import { actionErrorMessage } from "@/lib/action-error";
 
 type ProjectStatus = { id: string; name: string; category: StatusCategory };
 type Member = { id: string; name: string; avatarUrl: string | null };
@@ -23,7 +24,7 @@ interface BulkEditPanelProps {
 }
 
 const selectClass =
-  "px-3 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-sm text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto min-w-[160px]";
+  "px-3 py-1.5 bg-surface border border-input rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto min-w-[160px]";
 
 function FieldRow({
   checked,
@@ -37,15 +38,15 @@ function FieldRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 py-3 border-b border-zinc-100 dark:border-zinc-800/50 last:border-b-0">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 py-3 border-b border-border-soft last:border-b-0">
       <label className="flex items-center gap-2 w-44 shrink-0 cursor-pointer select-none">
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onCheckedChange(e.target.checked)}
-          className="rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-primary focus:ring-primary cursor-pointer"
+          className="rounded border-input bg-surface text-primary focus:ring-primary cursor-pointer"
         />
-        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
+        <span className="text-sm font-medium text-foreground">{label}</span>
       </label>
       <div className="flex-1 min-w-0">{children}</div>
     </div>
@@ -149,16 +150,20 @@ export function BulkEditPanel({ projectKey, selectedIds, statuses, members, onSu
 
       try {
         const result = await bulkUpdateIssueFields(projectKey, selectedIds, updates);
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         toast.success(`Updated ${result.count} issue${result.count !== 1 ? "s" : ""}`);
         onSuccess();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Bulk update failed");
+        toast.error(actionErrorMessage(err, "Bulk update failed"));
       }
     });
   }
 
   return (
-    <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg p-4 space-y-1">
+    <div className="border border-border-soft rounded-lg p-4 space-y-1">
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
@@ -232,7 +237,7 @@ export function BulkEditPanel({ projectKey, selectedIds, statuses, members, onSu
             className={selectClass}
           />
           {changeDueDate && (
-            <p className="text-xs text-zinc-400 dark:text-zinc-600">Leave blank to clear the due date.</p>
+            <p className="text-xs text-muted-foreground/70">Leave blank to clear the due date.</p>
           )}
         </div>
       </FieldRow>
@@ -260,14 +265,14 @@ export function BulkEditPanel({ projectKey, selectedIds, statuses, members, onSu
               <button
                 type="button"
                 onClick={() => setParent(null)}
-                className="text-xs text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+                className="text-xs text-muted-foreground hover:text-foreground"
               >
                 Clear
               </button>
             )}
           </div>
           {changeParent && (
-            <p className="text-xs text-zinc-400 dark:text-zinc-600">
+            <p className="text-xs text-muted-foreground/70">
               Leave unselected to remove the parent from the selected issues.
             </p>
           )}

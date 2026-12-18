@@ -28,10 +28,10 @@ export function ForgotPasswordForm() {
   if (message) {
     return (
       <div className="space-y-4">
-        <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+        <p role="status" className="text-sm text-foreground">
           {message}
         </p>
-        <p className="text-sm text-zinc-500">The link works once and expires in an hour. Check your spam folder if it doesn&apos;t arrive.</p>
+        <p className="text-sm text-muted-foreground">The link works once and expires in an hour. Check your spam folder if it doesn&apos;t arrive.</p>
         <Link href="/login" className="block text-center text-sm font-medium text-primary hover:underline">
           Back to sign in
         </Link>
@@ -47,7 +47,7 @@ export function ForgotPasswordForm() {
         </div>
       )}
       <div className="space-y-1">
-        <label htmlFor="email" className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
           Email
         </label>
         <input
@@ -58,7 +58,7 @@ export function ForgotPasswordForm() {
           autoFocus
           autoComplete="email"
           placeholder="you@example.com"
-          className="w-full px-3 py-2.5 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm min-h-[44px]"
+          className="w-full px-3 py-2.5 bg-surface-raised border border-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm min-h-[44px]"
         />
       </div>
       <button
@@ -68,7 +68,7 @@ export function ForgotPasswordForm() {
       >
         {loading ? "Sending..." : "Send reset link"}
       </button>
-      <Link href="/login" className="block text-center text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">
+      <Link href="/login" className="block text-center text-sm text-muted-foreground hover:text-foreground">
         Back to sign in
       </Link>
     </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
@@ -10,49 +10,22 @@ import { CommandPalette } from "./CommandPalette";
 import { ShortcutHelp } from "./ShortcutHelp";
 import { useShortcut } from "./use-shortcut";
 import { Menu } from "lucide-react";
+import { useLocalPref } from "@/lib/local-pref";
 
 const SIDEBAR_COLLAPSED_KEY = "jedforge-sidebar-collapsed";
 
-function loadSidebarCollapsed(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function saveSidebarCollapsed(value: boolean): void {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(value));
-  } catch {
-    // Ignore storage errors
-  }
-}
+const BOOLS = ["true", "false"] as const;
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
-
-  useEffect(() => {
-    // Closes the mobile sidebar overlay on navigation; driven by route change,
-    // not state derived from this component's own props.
-    setSidebarOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    // Syncing with localStorage, an external system — not derivable at render time.
-    setCollapsed(loadSidebarCollapsed());
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (mounted) saveSidebarCollapsed(collapsed);
-  }, [collapsed, mounted]);
+  // The mobile sidebar overlay belongs to the page it was opened on, so a
+  // navigation closes it without an effect.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const sidebarOpen = openedOn === pathname;
+  const setSidebarOpen = (open: boolean) => setOpenedOn(open ? pathname : null);
+  const [collapsedPref, setCollapsedPref] = useLocalPref(SIDEBAR_COLLAPSED_KEY, BOOLS, "false");
+  const collapsed = collapsedPref === "true";
 
   useShortcut("/", () => {
     if (pathname === "/search") {
@@ -82,7 +55,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <Sidebar
           onClose={() => setSidebarOpen(false)}
           collapsed={collapsed}
-          onToggleCollapse={() => setCollapsed((v) => !v)}
+          onToggleCollapse={() => setCollapsedPref(collapsed ? "false" : "true")}
         />
       </div>
 

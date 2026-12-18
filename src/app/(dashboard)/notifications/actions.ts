@@ -13,6 +13,7 @@ export async function getNotifications(limit?: number) {
     orderBy: { createdAt: "desc" },
     take: limit,
     include: {
+      actor: { select: { name: true, avatarUrl: true } },
       issue: {
         select: {
           key: true,

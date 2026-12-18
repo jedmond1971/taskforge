@@ -44,10 +44,10 @@ export function ReferencedIssuesPanel({ projectKey, pageId }: ReferencedIssuesPa
   if (loading || links.length === 0) return null;
 
   return (
-    <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800">
+    <div className="pt-4 border-t border-border-soft">
       <div className="flex items-center gap-1.5 mb-2">
-        <GitBranch className="w-3.5 h-3.5 text-zinc-400" />
-        <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        <GitBranch className="w-3.5 h-3.5 text-muted-foreground/70" />
+        <h4 className="text-xs font-medium text-muted-foreground">
           Referenced by {links.length === 1 ? "1 issue" : `${links.length} issues`}
         </h4>
       </div>
@@ -58,7 +58,7 @@ export function ReferencedIssuesPanel({ projectKey, pageId }: ReferencedIssuesPa
             <Link
               key={id}
               href={`/projects/${projectKey}/issues/${issue.key}`}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition-colors group"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-surface-active transition-colors group"
             >
               <span
                 className={`text-xs font-medium px-1.5 py-0.5 rounded whitespace-nowrap ${statusCfg.color} ${statusCfg.bg}`}
@@ -68,7 +68,7 @@ export function ReferencedIssuesPanel({ projectKey, pageId }: ReferencedIssuesPa
               <span className="font-mono text-xs text-primary shrink-0">
                 {issue.key}
               </span>
-              <span className="text-sm text-zinc-600 dark:text-zinc-400 truncate group-hover:text-zinc-900 dark:group-hover:text-zinc-100">
+              <span className="text-sm text-muted-foreground truncate group-hover:text-foreground">
                 {issue.title}
               </span>
             </Link>

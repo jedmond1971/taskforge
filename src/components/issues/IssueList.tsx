@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useShortcut } from "@/components/layout/use-shortcut";
 import { StatusCategory, IssuePriority, IssueType } from "@prisma/client";
 import { StatusBadge } from "./StatusBadge";
 import { PriorityBadge } from "./PriorityBadge";
@@ -34,6 +36,8 @@ interface IssueListProps {
   projectKey: string;
   // Passed only when the viewer may edit issues; omitted → no checkboxes, no action bar.
   bulk?: { statuses: BulkStatus[]; members: BulkMember[]; sprints?: BulkSprint[] };
+  // True when filters or a search are applied, so an empty list means "no match", not "no issues".
+  filtered?: boolean;
 }
 
 const priorityWeight: Record<IssuePriority, number> = {
@@ -44,13 +48,13 @@ const priorityWeight: Record<IssuePriority, number> = {
 };
 
 function SortIcon({ field, sortField, sortOrder }: { field: SortField; sortField: SortField; sortOrder: SortOrder }) {
-  if (sortField !== field) return <ChevronUp className="w-3 h-3 text-zinc-400 dark:text-zinc-600" />;
+  if (sortField !== field) return <ChevronUp className="w-3 h-3 text-muted-foreground/70" />;
   return sortOrder === "asc"
     ? <ChevronUp className="w-3 h-3 text-primary" />
     : <ChevronDown className="w-3 h-3 text-primary" />;
 }
 
-export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
+export function IssueList({ issues, projectKey, bulk, filtered = false }: IssueListProps) {
   const [sortField, setSortField] = useState<SortField>("createdAt");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -83,6 +87,23 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
     }
     return (new Date(a[sortField]).getTime() - new Date(b[sortField]).getTime()) * dir;
   });
+
+  // Keyboard cursor: J/K move a highlight through the rows, Enter opens the
+  // highlighted issue. Clamped at render so a shorter list after a refresh is safe.
+  const router = useRouter();
+  const [cursor, setCursor] = useState<number | null>(null);
+  const active = cursor !== null && cursor < sorted.length ? cursor : null;
+  function moveCursor(delta: number) {
+    if (sorted.length === 0) return;
+    const next = active === null ? 0 : Math.min(sorted.length - 1, Math.max(0, active + delta));
+    setCursor(next);
+    document.querySelector(`[data-row-index="${next}"]`)?.scrollIntoView({ block: "nearest" });
+  }
+  useShortcut("j", () => moveCursor(1));
+  useShortcut("k", () => moveCursor(-1));
+  useShortcut("Enter", () => {
+    if (active !== null) router.push(`/projects/${projectKey}/issues/${sorted[active].key}`);
+  }, active !== null);
 
   // Drop ids that left the list (filtered out or deleted after a refresh) so counts stay honest.
   const liveIds = new Set(sorted.map((i) => i.id));
@@ -122,28 +143,41 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
     if (sorted.length > MAX_BULK_ISSUES) capNotice();
   }
 
+  // X toggles the highlighted row's checkbox when bulk selection is available.
+  useShortcut("x", () => {
+    if (active !== null) handleSelect(active, !selected.has(sorted[active].id), false);
+  }, active !== null && !!bulk);
+
   if (sorted.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 py-16">
-        <CheckSquare className="w-12 h-12 text-zinc-300 dark:text-zinc-700" />
-        <p className="text-lg font-medium text-zinc-500">No issues found</p>
-        <p className="text-sm text-zinc-400 dark:text-zinc-600">
+        <CheckSquare className="w-12 h-12 text-muted-foreground/40" />
+        <p className="text-lg font-medium text-muted-foreground">
+          {filtered ? "No issues match these filters" : "No issues found"}
+        </p>
+        {filtered ? (
+          <Link href={`/projects/${projectKey}/issues`} className="text-sm text-primary hover:underline">
+            Clear filters
+          </Link>
+        ) : (
+        <p className="text-sm text-muted-foreground/70">
           Press{" "}
-          <kbd className="px-1.5 py-0.5 text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded">
+          <kbd className="px-1.5 py-0.5 text-xs font-mono bg-muted border border-border-soft rounded">
             N
           </kbd>{" "}
           to create your first issue
         </p>
+        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-2">
-      <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-x-auto">
+      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-lg overflow-x-auto">
       <table className="w-full text-sm min-w-[640px]">
         <thead>
-          <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
+          <tr className="border-b border-border-soft bg-surface-raised">
             {bulk && (
               <th className="px-4 py-2.5 w-10">
                 <input
@@ -151,34 +185,34 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
                   aria-label="Select all issues"
                   checked={allSelected}
                   onChange={handleSelectAll}
-                  className="rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-primary focus:ring-primary cursor-pointer"
+                  className="rounded border-input bg-transparent text-primary focus:ring-primary cursor-pointer"
                 />
               </th>
             )}
             <th
-              className="text-left px-4 py-2.5 text-zinc-500 font-medium cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 w-24"
+              className="text-left px-4 py-2.5 text-muted-foreground font-medium cursor-pointer hover:text-foreground w-24"
               onClick={() => handleSort("key")}
             >
               <span className="flex items-center gap-1">Key <SortIcon field="key" sortField={sortField} sortOrder={sortOrder} /></span>
             </th>
-            <th className="text-left px-4 py-2.5 text-zinc-500 font-medium">Title</th>
-            <th className="text-left px-4 py-2.5 text-zinc-500 font-medium w-32">Status</th>
+            <th className="text-left px-4 py-2.5 text-muted-foreground font-medium">Title</th>
+            <th className="text-left px-4 py-2.5 text-muted-foreground font-medium w-32">Status</th>
             <th
-              className="text-left px-4 py-2.5 text-zinc-500 font-medium cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 w-28"
+              className="text-left px-4 py-2.5 text-muted-foreground font-medium cursor-pointer hover:text-foreground w-28"
               onClick={() => handleSort("priority")}
             >
               <span className="flex items-center gap-1">Priority <SortIcon field="priority" sortField={sortField} sortOrder={sortOrder} /></span>
             </th>
-            <th className="text-left px-4 py-2.5 text-zinc-500 font-medium w-20">Type</th>
-            <th className="text-left px-4 py-2.5 text-zinc-500 font-medium w-32 hidden sm:table-cell">Assignee</th>
+            <th className="text-left px-4 py-2.5 text-muted-foreground font-medium w-20">Type</th>
+            <th className="text-left px-4 py-2.5 text-muted-foreground font-medium w-32 hidden sm:table-cell">Assignee</th>
             <th
-              className="text-left px-4 py-2.5 text-zinc-500 font-medium cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 w-28 hidden md:table-cell"
+              className="text-left px-4 py-2.5 text-muted-foreground font-medium cursor-pointer hover:text-foreground w-28 hidden md:table-cell"
               onClick={() => handleSort("dueDate")}
             >
               <span className="flex items-center gap-1">Due <SortIcon field="dueDate" sortField={sortField} sortOrder={sortOrder} /></span>
             </th>
             <th
-              className="text-left px-4 py-2.5 text-zinc-500 font-medium cursor-pointer hover:text-zinc-700 dark:hover:text-zinc-300 w-28 hidden sm:table-cell"
+              className="text-left px-4 py-2.5 text-muted-foreground font-medium cursor-pointer hover:text-foreground w-28 hidden sm:table-cell"
               onClick={() => handleSort("createdAt")}
             >
               <span className="flex items-center gap-1">Created <SortIcon field="createdAt" sortField={sortField} sortOrder={sortOrder} /></span>
@@ -189,7 +223,9 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
           {sorted.map((issue, i) => (
             <tr
               key={issue.id}
-              className={`border-b border-zinc-100 dark:border-zinc-800/50 transition-colors ${i === sorted.length - 1 ? "border-b-0" : ""} ${selected.has(issue.id) ? "bg-primary/5 dark:bg-primary/10" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/30"}`}
+              data-row-index={i}
+              aria-current={i === active ? "true" : undefined}
+              className={`border-b border-border-soft transition-colors ${i === sorted.length - 1 ? "border-b-0" : ""} ${selected.has(issue.id) ? "bg-primary/5 dark:bg-primary/10" : "hover:bg-surface-active"} ${i === active ? "bg-surface-active shadow-[inset_2px_0_0_var(--primary)]" : ""}`}
             >
               {bulk && (
                 <td className="px-4 py-3 w-10">
@@ -200,14 +236,14 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
                     onChange={(e) =>
                       handleSelect(i, e.target.checked, (e.nativeEvent as MouseEvent).shiftKey === true)
                     }
-                    className="rounded border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-primary focus:ring-primary cursor-pointer"
+                    className="rounded border-input bg-transparent text-primary focus:ring-primary cursor-pointer"
                   />
                 </td>
               )}
               <td className="px-4 py-3">
                 <Link
                   href={`/projects/${projectKey}/issues/${issue.key}`}
-                  className="text-zinc-500 hover:text-primary/80 font-mono text-xs"
+                  className="text-muted-foreground hover:text-primary/80 font-mono text-xs"
                 >
                   {issue.key}
                 </Link>
@@ -215,12 +251,12 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
               <td className="px-4 py-3">
                 <Link
                   href={`/projects/${projectKey}/issues/${issue.key}`}
-                  className="text-zinc-900 dark:text-zinc-100 hover:text-primary/80 font-medium line-clamp-1"
+                  className="text-foreground hover:text-primary/80 font-medium line-clamp-1"
                 >
                   {issue.title}
                 </Link>
                 {issue._count.comments > 0 && (
-                  <span className="inline-flex items-center gap-1 ml-2 text-xs text-zinc-500">
+                  <span className="inline-flex items-center gap-1 ml-2 text-xs text-muted-foreground">
                     <MessageSquare className="w-3 h-3" />
                     {issue._count.comments}
                   </span>
@@ -243,10 +279,10 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
                     <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
                       <span className="text-xs text-primary-foreground font-medium">{issue.assignee.name.charAt(0)}</span>
                     </div>
-                    <span className="text-zinc-500 dark:text-zinc-400 text-xs truncate max-w-20">{issue.assignee.name}</span>
+                    <span className="text-muted-foreground text-xs truncate max-w-20">{issue.assignee.name}</span>
                   </div>
                 ) : (
-                  <span className="text-zinc-400 dark:text-zinc-600 text-xs">Unassigned</span>
+                  <span className="text-muted-foreground/70 text-xs">Unassigned</span>
                 )}
               </td>
               <td className="px-4 py-3 text-xs hidden md:table-cell">
@@ -254,16 +290,16 @@ export function IssueList({ issues, projectKey, bulk }: IssueListProps) {
                   const due = new Date(issue.dueDate);
                   const isOverdue = due < new Date() && issue.projectStatus.category !== "DONE";
                   return (
-                    <span className={`flex items-center gap-1 ${isOverdue ? "text-red-600 dark:text-red-400 font-medium" : "text-zinc-500"}`}>
+                    <span className={`flex items-center gap-1 ${isOverdue ? "text-danger font-medium" : "text-muted-foreground"}`}>
                       {isOverdue && <AlertCircle className="w-3 h-3" />}
                       {due.toLocaleDateString()}
                     </span>
                   );
                 })() : (
-                  <span className="text-zinc-300 dark:text-zinc-700">—</span>
+                  <span className="text-muted-foreground/40">—</span>
                 )}
               </td>
-              <td className="px-4 py-3 text-zinc-500 text-xs hidden sm:table-cell">
+              <td className="px-4 py-3 text-muted-foreground text-xs hidden sm:table-cell">
                 {new Date(issue.createdAt).toLocaleDateString()}
               </td>
             </tr>

@@ -38,7 +38,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     return (
       <AuthShell title="Password changed">
         <div className="space-y-4">
-          <p role="status" className="text-sm text-zinc-700 dark:text-zinc-300">
+          <p role="status" className="text-sm text-foreground">
             Your password has been changed and you&apos;ve been signed out everywhere. Sign in with your new password.
           </p>
           <Link
@@ -74,7 +74,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           maxLength={PASSWORD_MAX_LENGTH}
           describedBy="password-hint"
         />
-        <p id="password-hint" className="text-xs text-zinc-500 -mt-2">
+        <p id="password-hint" className="text-xs text-muted-foreground -mt-2">
           At least {PASSWORD_MIN_LENGTH} characters.
         </p>
         <PasswordField

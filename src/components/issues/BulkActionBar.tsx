@@ -9,6 +9,7 @@ import { PRIORITY_CONFIG } from "@/lib/issue-utils";
 import { LabelInput } from "@/components/issues/LabelInput";
 import { Button } from "@/components/ui/button";
 import { bulkUpdateIssueFields, type BulkIssueUpdates } from "@/app/(dashboard)/projects/[projectKey]/actions";
+import { actionErrorMessage } from "@/lib/action-error";
 
 export type BulkStatus = { id: string; name: string; category: StatusCategory };
 export type BulkMember = { id: string; name: string; avatarUrl: string | null };
@@ -40,11 +41,15 @@ export function BulkActionBar({ projectKey, selectedIds, statuses, members, spri
     startTransition(async () => {
       try {
         const result = await bulkUpdateIssueFields(projectKey, selectedIds, updates);
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         const n = result.count;
         toast.success(n === 0 ? "No changes — already up to date" : `${summary} on ${n} issue${n !== 1 ? "s" : ""}`);
         router.refresh();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Bulk update failed");
+        toast.error(actionErrorMessage(err, "Bulk update failed"));
       }
     });
   }

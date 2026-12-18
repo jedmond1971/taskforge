@@ -20,6 +20,7 @@ import { Trash2, UserPlus, Search, UserRoundPlus } from "lucide-react";
 import { BoardSettings } from "./BoardSettings";
 import { CustomFieldsSettings } from "./CustomFieldsSettings";
 import { ScreenLayoutSettings } from "./ScreenLayoutSettings";
+import { actionErrorMessage } from "@/lib/action-error";
 import {
   updateProject,
   addProjectMember,
@@ -126,13 +127,13 @@ export function ProjectSettings({
   return (
     <div className="space-y-6">
       {/* Tab navigation */}
-      <nav className="flex gap-1 border-b border-border-soft">
+      <nav className="flex gap-1 border-b border-border-soft overflow-x-auto scrollbar-none">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={cn(
-              "px-4 py-2 text-sm font-medium border-b-2 transition-colors",
+              "px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0",
               activeTab === tab.id
                 ? "border-primary text-primary"
                 : "border-transparent text-muted-foreground hover:text-foreground"
@@ -209,7 +210,7 @@ function GeneralTab({
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to save settings"
+        actionErrorMessage(err, "Failed to save settings")
       );
     } finally {
       setSaving(false);
@@ -301,7 +302,7 @@ function MembersTab({
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to change role"
+        actionErrorMessage(err, "Failed to change role")
       );
     } finally {
       setChangingRoleId(null);
@@ -318,7 +319,7 @@ function MembersTab({
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to remove member"
+        actionErrorMessage(err, "Failed to remove member")
       );
     } finally {
       setRemovingId(null);
@@ -524,7 +525,7 @@ function AddMemberSection({ projectKey }: { projectKey: string }) {
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to add member"
+        actionErrorMessage(err, "Failed to add member")
       );
     } finally {
       setAdding(false);
@@ -556,7 +557,7 @@ function AddMemberSection({ projectKey }: { projectKey: string }) {
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to create user"
+        actionErrorMessage(err, "Failed to create user")
       );
     } finally {
       setCreating(false);
@@ -753,7 +754,7 @@ function DangerZoneTab({
       // deleteProject calls redirect() on the server side
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to delete project"
+        actionErrorMessage(err, "Failed to delete project")
       );
       setDeleting(false);
     }
@@ -767,7 +768,7 @@ function DangerZoneTab({
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to update privacy"
+        actionErrorMessage(err, "Failed to update privacy")
       );
     } finally {
       setTogglingPrivacy(false);

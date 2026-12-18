@@ -12,15 +12,12 @@ import {
   ShadingType,
   BorderStyle,
   LevelFormat,
-  NumberFormat,
 } from '/home/jamie/.npm-global/lib/node_modules/docx/dist/index.mjs';
 import { writeFileSync } from 'fs';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const FONT = 'Arial';
-const ACCENT = '1F3864'; // dark navy header fill
-const HEADER_FG = 'FFFFFF';
 const ROW_ALT = 'F2F2F2';
 const BORDER_CLR = 'BFBFBF';
 
@@ -173,20 +170,6 @@ const bulletNumbering = {
 };
 
 // ── Table helpers ─────────────────────────────────────────────────────────────
-
-function twoColTable(rows, colWidths) {
-  const [w0, w1] = colWidths;
-  return new Table({
-    width: { size: BODY_W, type: WidthType.DXA },
-    columnWidths: colWidths,
-    rows: rows.map(([a, b], i) => new TableRow({
-      children: [
-        dataCell(a, w0, i % 2 !== 0),
-        dataCell(b, w1, i % 2 !== 0),
-      ],
-    })),
-  });
-}
 
 function headerTable(headers, dataRows, colWidths) {
   const headerRow = new TableRow({

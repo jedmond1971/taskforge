@@ -41,7 +41,7 @@ export function DocVisibilityToggle({ projectKey, initialIsPublic }: DocVisibili
         className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-md border transition-colors disabled:opacity-50 ${
           isPublic
             ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900"
-            : "border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            : "border-border-soft text-muted-foreground hover:bg-surface-active"
         }`}
       >
         {isPublic ? (

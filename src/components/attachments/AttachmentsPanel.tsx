@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { actionErrorMessage } from "@/lib/action-error";
 import {
   Paperclip,
   FileText,
@@ -132,7 +133,7 @@ export function AttachmentsPanel({
         setAttachments((prev) => [...prev, attachment]);
         toast.success(`${file.name} uploaded`);
       } catch (err) {
-        toast.error(`${file.name}: ${err instanceof Error ? err.message : "Upload failed"}`);
+        toast.error(`${file.name}: ${actionErrorMessage(err, "Upload failed")}`);
       } finally {
         setUploading((prev) => prev.filter((u) => u.id !== uploadId));
       }
@@ -166,7 +167,7 @@ export function AttachmentsPanel({
       setAttachments((prev) => prev.filter((a) => a.id !== deleteTarget.id));
       toast.success("Attachment removed");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Delete failed");
+      toast.error(actionErrorMessage(err, "Delete failed"));
     } finally {
       setDeleteTarget(null);
     }
@@ -187,11 +188,11 @@ export function AttachmentsPanel({
     />
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+        <h3 className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
           <Paperclip className="w-3.5 h-3.5" />
           Attachments
           {attachments.length > 0 && (
-            <span className="text-xs text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5 font-mono">
+            <span className="text-xs text-muted-foreground/70 bg-muted rounded px-1.5 py-0.5 font-mono">
               {attachments.length}
             </span>
           )}
@@ -221,7 +222,7 @@ export function AttachmentsPanel({
           {[1, 2].map((i) => (
             <div
               key={i}
-              className="h-10 bg-zinc-100 dark:bg-zinc-800 rounded-lg animate-pulse"
+              className="h-10 bg-muted rounded-lg animate-pulse"
             />
           ))}
         </div>
@@ -236,7 +237,7 @@ export function AttachmentsPanel({
               className={`mb-3 flex items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-3 text-xs cursor-pointer transition-colors ${
                 dragOver
                   ? "border-primary bg-primary/10 text-primary"
-                  : "border-zinc-200 dark:border-zinc-700 text-zinc-400 dark:text-zinc-600 hover:border-zinc-300 dark:hover:border-zinc-600"
+                  : "border-border-soft text-muted-foreground/70 hover:border-input"
               }`}
             >
               <Upload className="w-3.5 h-3.5" />
@@ -247,15 +248,15 @@ export function AttachmentsPanel({
           {uploading.map((u) => (
             <div
               key={u.id}
-              className="mb-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2"
+              className="mb-2 rounded-lg border border-border-soft bg-surface px-3 py-2"
             >
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-zinc-700 dark:text-zinc-300 truncate max-w-[200px]">
+                <span className="text-foreground truncate max-w-[200px]">
                   {u.fileName}
                 </span>
-                <span className="text-zinc-400 ml-2 shrink-0">{u.progress}%</span>
+                <span className="text-muted-foreground/70 ml-2 shrink-0">{u.progress}%</span>
               </div>
-              <div className="h-1 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+              <div className="h-1 bg-muted rounded-full overflow-hidden">
                 <div
                   className="h-full bg-primary transition-all duration-150"
                   style={{ width: `${u.progress}%` }}
@@ -265,14 +266,14 @@ export function AttachmentsPanel({
           ))}
 
           {attachments.length === 0 && uploading.length === 0 && (
-            <p className="text-xs text-zinc-400 dark:text-zinc-600 italic">No attachments yet.</p>
+            <p className="text-xs text-muted-foreground/70 italic">No attachments yet.</p>
           )}
 
           <div className="space-y-2">
             {attachments.map((a) => (
               <div
                 key={a.id}
-                className="group flex items-center gap-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 hover:border-zinc-300 dark:hover:border-zinc-600 transition-colors"
+                className="group flex items-center gap-3 rounded-lg border border-border-soft bg-surface px-3 py-2 hover:border-input transition-colors"
               >
                 {a.mimeType.startsWith("image/") ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -282,8 +283,8 @@ export function AttachmentsPanel({
                     className="w-10 h-10 object-cover rounded flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-10 flex items-center justify-center rounded bg-zinc-100 dark:bg-zinc-800 flex-shrink-0">
-                    <FileIcon mimeType={a.mimeType} className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
+                  <div className="w-10 h-10 flex items-center justify-center rounded bg-muted flex-shrink-0">
+                    <FileIcon mimeType={a.mimeType} className="w-5 h-5 text-muted-foreground" />
                   </div>
                 )}
 
@@ -292,11 +293,11 @@ export function AttachmentsPanel({
                     href={a.downloadUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-zinc-800 dark:text-zinc-200 hover:text-primary/80 font-medium truncate block"
+                    className="text-sm text-foreground hover:text-primary/80 font-medium truncate block"
                   >
                     {a.fileName}
                   </a>
-                  <p className="text-xs text-zinc-400 dark:text-zinc-600">
+                  <p className="text-xs text-muted-foreground/70">
                     {formatBytes(a.fileSize)} · {a.uploader.name} ·{" "}
                     {new Date(a.createdAt).toLocaleDateString()}
                   </p>
@@ -305,7 +306,7 @@ export function AttachmentsPanel({
                 {canDelete(a) && (
                   <button
                     onClick={() => handleDelete(a)}
-                    className="opacity-0 group-hover:opacity-100 p-1 text-zinc-400 hover:text-red-500 dark:hover:text-red-400 transition-all"
+                    className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground/70 hover:text-red-500 dark:hover:text-red-400 transition-all"
                     title="Remove attachment"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

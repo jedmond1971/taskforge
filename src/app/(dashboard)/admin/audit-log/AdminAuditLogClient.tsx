@@ -106,9 +106,12 @@ export function AdminAuditLogClient({
   const [search, setSearch] = useState("");
   const [, startTransition] = useTransition();
 
-  useEffect(() => {
+  // Take fresh server data after router.refresh, adjusted during render (not in an effect).
+  const [syncedEntries, setSyncedEntries] = useState(initialEntries);
+  if (syncedEntries !== initialEntries) {
+    setSyncedEntries(initialEntries);
     setEntries(initialEntries);
-  }, [initialEntries]);
+  }
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -132,6 +135,7 @@ export function AdminAuditLogClient({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by actor, action, or target..."
+            aria-label="Search the audit log"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -143,7 +147,7 @@ export function AdminAuditLogClient({
       </div>
 
       {/* Table */}
-      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-hidden">
+      <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl overflow-x-auto">
         <table className="w-full">
           <thead>
             <tr className="border-b border-border-soft">

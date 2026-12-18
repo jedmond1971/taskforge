@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { deleteFilter } from "@/app/(dashboard)/search/filter-actions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MonoMeta } from "@/components/ui/mono-meta";
+import { actionErrorMessage } from "@/lib/action-error";
 
 interface SavedFilter {
   id: string;
@@ -67,7 +68,7 @@ export function SavedFilters({
       router.refresh();
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to delete filter"
+        actionErrorMessage(err, "Failed to delete filter")
       );
     }
   }

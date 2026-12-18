@@ -79,23 +79,31 @@ export function KanbanCard({ issue, projectKey, isDragOverlay = false, members =
       aria-label={label}
       aria-roledescription="draggable issue"
       className={cn(
-        "group bg-surface rounded-lg p-3 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring touch-none cursor-grab active:cursor-grabbing shadow-[var(--shadow-panel)]",
+        "group bg-surface rounded-lg p-3 group-data-[density=compact]/board:px-2.5 group-data-[density=compact]/board:py-2 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring touch-none cursor-grab active:cursor-grabbing shadow-[var(--shadow-panel)]",
         isDragging && "opacity-40 border border-dashed border-border",
         isDragOverlay && "shadow-[var(--shadow-overlay)] rotate-1 cursor-grabbing",
         !isDragging && !isDragOverlay && "hover:shadow-[var(--shadow-overlay)] hover:-translate-y-0.5 transition-all duration-150"
       )}
       onClick={openIssue}
     >
-      <div className="flex items-center gap-1.5 mb-1.5">
+      <div className="flex items-center gap-1.5 mb-1.5 group-data-[density=compact]/board:mb-1">
         <span className="leading-none" title={TYPE_CONFIG[issue.type].label}><IssueTypeIcon type={issue.type} /></span>
         <MonoMeta>{issue.key}</MonoMeta>
       </div>
 
-      <p className="text-sm text-foreground leading-snug line-clamp-2 mb-2">
+      {/* Compact density (set on the board root) keeps key and one line of title. */}
+      <p className="text-sm text-foreground leading-snug line-clamp-2 mb-2 group-data-[density=compact]/board:line-clamp-1 group-data-[density=compact]/board:mb-0">
         {issue.title}
       </p>
 
-      <div className="flex items-center justify-between gap-2">
+      {/* On touch screens the quick-edit selects are always visible and show the same
+          priority and assignee, so this row would only repeat them. */}
+      <div
+        className={cn(
+          "flex items-center justify-between gap-2 group-data-[density=compact]/board:hidden",
+          showQuickActions && "[@media(hover:none)]:hidden"
+        )}
+      >
         <MetaChip priority={issue.priority} label={PRIORITY_LABEL[issue.priority]} />
 
         {issue.assignee && (

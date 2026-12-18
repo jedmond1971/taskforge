@@ -36,15 +36,15 @@ export default async function DocsPage() {
   return (
     <div className={PAGE_WIDTH.reading}>
       <div>
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Docs</h1>
-        <p className="text-zinc-500 text-sm mt-1">Documentation spaces across your projects</p>
+        <h1 className="text-2xl font-bold text-foreground">Docs</h1>
+        <p className="text-muted-foreground text-sm mt-1">Documentation spaces across your projects</p>
       </div>
 
       {projects.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-16">
-          <BookOpen className="w-12 h-12 text-zinc-300 dark:text-zinc-700" />
-          <p className="text-lg font-medium text-zinc-500">No projects yet</p>
-          <p className="text-sm text-zinc-400 dark:text-zinc-600">
+          <BookOpen className="w-12 h-12 text-muted-foreground/40" />
+          <p className="text-lg font-medium text-muted-foreground">No projects yet</p>
+          <p className="text-sm text-muted-foreground/70">
             Join or create a project to start building documentation.
           </p>
         </div>
@@ -60,7 +60,7 @@ export default async function DocsPage() {
 
           {closedProjects.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                 Closed Projects
               </h2>
               <div className="grid gap-3">
@@ -92,14 +92,14 @@ function ProjectDocsCard({
   return (
     <Link
       href={`/projects/${project.key.toLowerCase()}/docs`}
-      className="flex items-center gap-4 px-5 py-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl hover:border-primary/80 transition-colors group"
+      className="flex items-center gap-4 px-5 py-4 bg-surface shadow-[var(--shadow-panel)] rounded-xl hover:border-primary/80 transition-colors group"
     >
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${closed ? "bg-zinc-400 dark:bg-zinc-600" : "bg-primary"}`}>
+      <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${closed ? "bg-muted-foreground/60" : "bg-primary"}`}>
         <span className="text-sm font-bold text-primary-foreground">{project.key.slice(0, 2)}</span>
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <p className={`font-medium truncate ${closed ? "text-zinc-500 dark:text-zinc-400" : "text-zinc-900 dark:text-zinc-100"}`}>
+          <p className={`font-medium truncate ${closed ? "text-muted-foreground" : "text-foreground"}`}>
             {project.name}
           </p>
           {closed && (
@@ -109,13 +109,13 @@ function ProjectDocsCard({
             </span>
           )}
         </div>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted-foreground">
           {project.docSpace
             ? `${pageCount} page${pageCount !== 1 ? "s" : ""}${closed ? " · read-only" : ""}`
             : closed ? "No pages" : "No pages yet — get started"}
         </p>
       </div>
-      <div className="flex items-center gap-2 text-zinc-400">
+      <div className="flex items-center gap-2 text-muted-foreground/70">
         {project.docSpace ? (
           <FileText className="w-4 h-4" />
         ) : (

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { actionErrorMessage } from "@/lib/action-error";
 import {
   getCustomFields,
   getOrgProjects,
@@ -105,8 +106,11 @@ function FieldDialog({
   const [selectedProjectIds, setSelectedProjectIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  // Populate form when dialog opens or field changes
-  useEffect(() => {
+  // Populate the form when the dialog opens or switches field, adjusted during render (not in an effect).
+  const openKey = open ? `open:${field?.id ?? "new"}` : "closed";
+  const [seenKey, setSeenKey] = useState("closed"); // so a dialog mounted already open still fills in
+  if (seenKey !== openKey) {
+    setSeenKey(openKey);
     if (open) {
       if (field) {
         setName(field.name);
@@ -120,7 +124,7 @@ function FieldDialog({
         setSelectedProjectIds([]);
       }
     }
-  }, [open, field]);
+  }
 
   const isSelectType = type === "SELECT" || type === "MULTI_SELECT";
 
@@ -156,7 +160,10 @@ function FieldDialog({
           },
           projectKey
         );
-        if (!result.success) throw new Error("Update failed");
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         toast.success("Custom field updated");
       } else {
         const result = await createCustomField(
@@ -164,13 +171,16 @@ function FieldDialog({
           { name, type, options: isSelectType ? options : [], restrictedProjectIds: selectedProjectIds },
           projectKey
         );
-        if (!result.success) throw new Error("Create failed");
+        if (!result.success) {
+          toast.error(result.error);
+          return;
+        }
         toast.success("Custom field created");
       }
       onOpenChange(false);
       onSaved();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to save field");
+      toast.error(actionErrorMessage(err, "Failed to save field"));
     } finally {
       setSaving(false);
     }
@@ -373,7 +383,7 @@ export function CustomFieldsSettings({
       setDeletingField(null);
       loadData();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to delete field");
+      toast.error(actionErrorMessage(err, "Failed to delete field"));
     } finally {
       setDeleting(false);
     }

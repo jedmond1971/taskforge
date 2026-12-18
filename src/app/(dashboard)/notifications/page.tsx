@@ -4,7 +4,7 @@ import { BellOff } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { getNotifications } from "./actions";
-import { NotificationItem } from "@/components/notifications/NotificationItem";
+import { NotificationGroups } from "@/components/notifications/NotificationGroups";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { MarkAllReadButton } from "./MarkAllReadButton";
@@ -78,11 +78,7 @@ export default async function NotificationsPage({
       {shown.length === 0 ? (
         <EmptyState icon={BellOff} title={filter === "all" ? "No notifications yet" : "Nothing here"} message={EMPTY[filter]} />
       ) : (
-        <div className="bg-surface shadow-[var(--shadow-panel)] rounded-xl divide-y divide-border-soft overflow-hidden">
-          {shown.map((n) => (
-            <NotificationItem key={n.id} notification={n} />
-          ))}
-        </div>
+        <NotificationGroups notifications={shown} />
       )}
     </div>
   );
