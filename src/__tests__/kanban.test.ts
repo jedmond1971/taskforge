@@ -57,13 +57,15 @@ describe("createIssue — atomic key generation", () => {
     mockPrisma.activityLog.create.mockResolvedValue({});
     mockPrisma.projectStatus.findFirst.mockResolvedValue({ id: "status-todo" });
     mockPrisma.issue.aggregate.mockResolvedValue({ _max: { position: null } });
+    mockPrisma.issue.findMany.mockResolvedValue([]);
     mockPrisma.$transaction.mockImplementation(
       (fn: (tx: typeof mockPrisma) => Promise<unknown>) => fn(mockPrisma)
     );
   });
 
   it("generates key as projectKey-N+1 based on highest existing key", async () => {
-    mockPrisma.issue.findFirst.mockResolvedValue({ key: "PRJ-3" });
+    // Numeric max over all keys, independent of creation order (JFR-203).
+    mockPrisma.issue.findMany.mockResolvedValue([{ key: "PRJ-3" }, { key: "PRJ-1" }, { key: "PRJ-2" }]);
     const created = { id: "issue-4", key: "PRJ-4" };
     mockPrisma.issue.create.mockResolvedValue(created);
 
