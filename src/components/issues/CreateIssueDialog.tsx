@@ -56,9 +56,9 @@ export function CreateIssueDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-zinc-900 dark:text-zinc-100">
+          <DialogTitle>
             {parentId ? "Create Sub-Issue" : "Create Issue"}
           </DialogTitle>
         </DialogHeader>
