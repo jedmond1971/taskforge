@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Users, FolderKanban, CircleDot, Building2, Mail, ScrollText, BellRing, HardDrive } from "lucide-react";
+import { HealthPanel, HealthPanelSkeleton } from "./HealthPanel";
 
 
 export default async function AdminPage() {
@@ -96,6 +98,10 @@ export default async function AdminPage() {
           );
         })}
       </div>
+
+      <Suspense fallback={<HealthPanelSkeleton />}>
+        <HealthPanel />
+      </Suspense>
 
       {/* Navigation Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
