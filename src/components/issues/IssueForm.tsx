@@ -80,7 +80,7 @@ export function IssueForm({
   const [editorKey, setEditorKey] = useState(0);
   const [createdCount, setCreatedCount] = useState(0);
 
-  const selectClass = "w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-primary";
+  const selectClass = "w-full px-3 py-2 border border-input bg-transparent rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary";
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -139,25 +139,24 @@ export function IssueForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-red-600 dark:text-red-400 text-sm">
+        <div className="bg-danger-soft rounded-lg p-3 text-danger text-sm">
           {error}
         </div>
       )}
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Title *</label>
+        <label className="text-sm font-medium text-foreground">Title *</label>
         <Input
           id="issue-form-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Issue title"
           required
-          className="bg-zinc-50 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Description</label>
+        <label className="text-sm font-medium text-foreground">Description</label>
         <RichTextEditor
           key={editorKey}
           value={description}
@@ -170,7 +169,7 @@ export function IssueForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Status</label>
+          <label className="text-sm font-medium text-foreground">Status</label>
           <select
             value={statusId}
             onChange={(e) => setStatusId(e.target.value)}
@@ -183,7 +182,7 @@ export function IssueForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Priority</label>
+          <label className="text-sm font-medium text-foreground">Priority</label>
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as IssuePriority)}
@@ -196,7 +195,7 @@ export function IssueForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Type</label>
+          <label className="text-sm font-medium text-foreground">Type</label>
           <select
             value={type}
             onChange={(e) => setType(e.target.value as IssueType)}
@@ -209,7 +208,7 @@ export function IssueForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Assignee</label>
+          <label className="text-sm font-medium text-foreground">Assignee</label>
           <select
             value={assigneeId}
             onChange={(e) => setAssigneeId(e.target.value)}
@@ -224,7 +223,7 @@ export function IssueForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Due Date</label>
+        <label className="text-sm font-medium text-foreground">Due Date</label>
         <input
           type="date"
           value={dueDate}
@@ -234,9 +233,9 @@ export function IssueForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Labels</label>
+        <label className="text-sm font-medium text-foreground">Labels</label>
         <LabelInput labels={labels} onChange={setLabels} disabled={isPending} />
-        <p className="text-xs text-zinc-400 dark:text-zinc-500">Type a label and press Enter or comma to add</p>
+        <p className="text-xs text-muted-foreground">Type a label and press Enter or comma to add</p>
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-2">
@@ -253,7 +252,7 @@ export function IssueForm({
           </label>
         )}
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} className="border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         )}
