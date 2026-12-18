@@ -14,6 +14,10 @@ export function NotificationBell() {
 
   useEffect(() => {
     getUnreadCount().then(setUnreadCount).catch(console.error);
+    // "Mark all read" on /notifications clears the badge without a reload.
+    const onAllRead = () => setUnreadCount(0);
+    window.addEventListener("jedforge:notifications-read", onAllRead);
+    return () => window.removeEventListener("jedforge:notifications-read", onAllRead);
   }, []);
 
   useEffect(() => {
