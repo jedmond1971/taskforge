@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { validate } from "../validator";
 import { parse, ParseError } from "../parser";
 import type { ComparisonNode, LogicalNode, GroupNode } from "../parser";
 
@@ -252,5 +253,22 @@ describe("Query Parser", () => {
       expect(result.where).toBeNull();
       expect(result.orderBy).toEqual([]);
     });
+  });
+});
+
+describe("dueDate query field (Anvil)", () => {
+  it("parses dueDate comparisons with a timestamp and orders by it", () => {
+    const result = parse('dueDate <= "2026-12-25T16:00:00.000Z" AND statusCategory != "DONE" ORDER BY dueDate ASC');
+    expect(result.where).toMatchObject({ type: "logical", operator: "AND" });
+    expect(result.orderBy).toEqual([{ field: "dueDate", direction: "ASC" }]);
+    expect(validate(result)).toEqual([]);
+  });
+
+  it("accepts date functions on dueDate", () => {
+    expect(validate(parse("dueDate < startOfDay()"))).toEqual([]);
+  });
+
+  it("is case-insensitive like the other fields", () => {
+    expect(parse('DUEDATE > "2026-01-01"').where).toMatchObject({ field: "dueDate" });
   });
 });

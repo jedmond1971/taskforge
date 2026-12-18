@@ -106,9 +106,18 @@ async function getAssignedCount(userId: string) {
   });
 }
 
+// Stat cards open Search with the query behind their number (UX review #2).
+// Search also covers closed projects, so the list can be longer than the card
+// when you still have open issues in a closed project.
+const DUE_SOON_MS = 7 * 24 * 60 * 60 * 1000;
+const QUERY_ASSIGNED = 'assignee = currentUser() AND statusCategory != "DONE"';
+const QUERY_OPEN = 'statusCategory != "DONE"';
+const dueSoonQuery = (cutoff: Date) => `dueDate <= "${cutoff.toISOString()}" AND statusCategory != "DONE" ORDER BY dueDate ASC`;
+const searchHref = (q: string) => `/search?q=${encodeURIComponent(q)}`;
+
 async function getDueSoonCount(userId: string) {
   const now = new Date();
-  const soon = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const soon = new Date(now.getTime() + DUE_SOON_MS);
   return prisma.issue.count({
     where: {
       project: { members: { some: { userId } }, isClosed: false },
@@ -204,10 +213,15 @@ export default async function DashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard label="Active projects" value={projects.length} icon={FolderKanban} />
-        <MetricCard label="Assigned to you" value={assignedCount} icon={Clock} />
-        <MetricCard label="Due soon / overdue" value={dueSoonCount} icon={AlertCircle} />
-        <MetricCard label="Total open work" value={openIssuesCount} icon={CheckCircle2} />
+        <MetricCard label="Active projects" value={projects.length} icon={FolderKanban} href="/projects" />
+        <MetricCard label="Assigned to you" value={assignedCount} icon={Clock} href={searchHref(QUERY_ASSIGNED)} />
+        <MetricCard
+          label="Due soon / overdue"
+          value={dueSoonCount}
+          icon={AlertCircle}
+          href={searchHref(dueSoonQuery(new Date(now.getTime() + DUE_SOON_MS)))}
+        />
+        <MetricCard label="Total open work" value={openIssuesCount} icon={CheckCircle2} href={searchHref(QUERY_OPEN)} />
       </div>
 
       {/* Needs your attention */}

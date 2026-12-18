@@ -106,6 +106,7 @@ export async function getAutocompleteSuggestions(
     "labels",
     "createdAt",
     "updatedAt",
+    "dueDate",
     "key",
   ];
 
@@ -136,8 +137,8 @@ export async function getAutocompleteSuggestions(
 
   // If after a field name -> suggest operators
   const lastLower = lastToken.toLowerCase();
-  if (allFields.includes(lastLower)) {
-    const dateFields = ["createdat", "updatedat"];
+  if (allFields.some((f) => f.toLowerCase() === lastLower)) {
+    const dateFields = ["createdat", "updatedat", "duedate"];
     const textFields = ["title", "description"];
     if (dateFields.includes(lastLower)) {
       return {
@@ -244,6 +245,7 @@ async function getValueSuggestions(
     }
     case "createdat":
     case "updatedat":
+    case "duedate":
       return ["now()", "startOfDay()", "startOfWeek()", "startOfMonth()"];
     default:
       return [];

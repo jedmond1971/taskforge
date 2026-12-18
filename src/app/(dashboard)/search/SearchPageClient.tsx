@@ -34,17 +34,25 @@ interface SearchPageClientProps {
   filters: FilterData[];
   currentUserId: string;
   projectId?: string;
+  /** From ?q= on the search page: shown in the box with its results already run. */
+  initialQuery?: string;
+  initialResults?: QueryResult | null;
+  initialError?: string;
 }
 
 export function SearchPageClient({
   filters,
   currentUserId,
   projectId,
+  initialQuery = "",
+  initialResults = null,
+  initialError,
 }: SearchPageClientProps) {
   const router = useRouter();
-  const [results, setResults] = useState<QueryResult | null>(null);
+  const [results, setResults] = useState<QueryResult | null>(initialResults);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentQuery, setCurrentQuery] = useState("");
+  const [currentQuery, setCurrentQuery] = useState(initialQuery);
+  const [urlError, setUrlError] = useState(initialError);
   // Bumped when a quick/saved filter runs, remounting QueryBar so its box shows
   // the filter's query (it only reads defaultQuery on mount) — JFR-202.
   const [filterRun, setFilterRun] = useState(0);
@@ -61,6 +69,7 @@ export function SearchPageClient({
   const handleExecute = useCallback(
     async (query: string) => {
       setCurrentQuery(query);
+      setUrlError(undefined);
       setIsLoading(true);
       try {
         const result = await runQuery(query);
@@ -164,6 +173,12 @@ export function SearchPageClient({
             defaultQuery={currentQuery}
             isLoading={isLoading}
           />
+
+          {urlError && (
+            <p role="alert" className="rounded-lg bg-danger-soft text-danger text-sm px-4 py-3">
+              {urlError}
+            </p>
+          )}
 
           {results && <QueryResults results={results} isLoading={isLoading} />}
 
