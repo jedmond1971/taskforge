@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +42,7 @@ export default async function ClosedProjectsPage() {
   const projects = await getClosedProjects(session.user.id, isAdmin);
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className={PAGE_WIDTH.standard}>
       <div className="min-w-0">
         <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100">Closed Projects</h1>
         <p className="text-zinc-500 text-sm mt-0.5">

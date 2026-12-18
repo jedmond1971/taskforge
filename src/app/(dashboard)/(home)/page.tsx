@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -202,7 +203,7 @@ export default async function DashboardPage() {
   const now = new Date();
 
   return (
-    <div className="space-y-6 sm:space-y-8 max-w-6xl">
+    <div className={PAGE_WIDTH.wide}>
       <PageHeader
         eyebrow={format(now, "EEEE, MMMM d")}
         title={`Welcome back, ${firstName}`}

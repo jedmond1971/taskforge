@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import Link from "next/link";
 import { MessagesSquare, Pin } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -48,7 +49,7 @@ export default async function MessageBoardPage({
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <div className={PAGE_WIDTH.reading}>
       <PageHeader eyebrow="Org" title="Message board" subtitle="One topic per subject. Read the thread before replying." />
       <NewTopicForm />
 

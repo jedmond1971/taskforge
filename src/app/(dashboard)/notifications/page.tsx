@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import Link from "next/link";
 import { BellOff } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -45,7 +46,7 @@ export default async function NotificationsPage({
   });
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className={PAGE_WIDTH.reading}>
       <PageHeader
         title="Notifications"
         subtitle={unread === 0 ? "You're all caught up" : `${unread} unread`}
