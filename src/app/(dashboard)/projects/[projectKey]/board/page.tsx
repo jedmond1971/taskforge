@@ -84,7 +84,10 @@ async function getBoardData(projectKey: string, userId: string) {
       )
     : mappedIssues;
 
-  return { ...project, statuses: sortedStatuses, issues: visibleIssues, activeSprintId, canEdit, boardMembers: members };
+  // Said out loud on the board rather than hidden silently (UX review #13).
+  const hiddenDoneCount = mappedIssues.length - visibleIssues.length;
+
+  return { ...project, statuses: sortedStatuses, issues: visibleIssues, hiddenDoneCount, activeSprintId, canEdit, boardMembers: members };
 }
 
 export default async function BoardPage(props: { params: Promise<{ projectKey: string }> }) {
@@ -112,6 +115,24 @@ export default async function BoardPage(props: { params: Promise<{ projectKey: s
   return (
     <div className="h-full overflow-x-auto flex flex-col">
       <AutoRefresh />
+      {project.hiddenDoneCount > 0 && (
+        <p className="text-xs text-muted-foreground pb-2">
+          {project.hiddenDoneCount} done {project.hiddenDoneCount === 1 ? "issue" : "issues"} older than{" "}
+          {project.doneAutoHideDays} {project.doneAutoHideDays === 1 ? "day" : "days"}{" "}
+          {project.hiddenDoneCount === 1 ? "is" : "are"} hidden.{" "}
+          <Link href={`/projects/${params.projectKey}/issues`} className="text-primary hover:underline">
+            See all issues
+          </Link>
+          {project.canEdit && (
+            <>
+              {" · "}
+              <Link href={`/projects/${params.projectKey}/settings`} className="text-primary hover:underline">
+                Change in settings
+              </Link>
+            </>
+          )}
+        </p>
+      )}
       <KanbanBoard
         initialIssues={project.issues}
         statuses={project.statuses}
