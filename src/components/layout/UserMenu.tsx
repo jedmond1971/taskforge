@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -45,15 +45,9 @@ export function UserMenu() {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="cursor-pointer p-0">
-          <Link href="/profile" className="flex items-center w-full px-2 py-1.5">
+          <Link href="/account" className="flex items-center w-full px-2 py-1.5">
             <User className="w-4 h-4 mr-2" />
-            My Profile
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem className="cursor-pointer p-0">
-          <Link href="/settings" className="flex items-center w-full px-2 py-1.5">
-            <Settings className="w-4 h-4 mr-2" />
-            Settings
+            Account
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
