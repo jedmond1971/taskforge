@@ -42,6 +42,7 @@ const { mockPrisma, mockAuthFn } = vi.hoisted(() => {
     issue: {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
+      findMany: vi.fn().mockResolvedValue([]), // nextIssueKey reads existing keys (JFR-203)
       create: vi.fn(),
       update: vi.fn(),
       count: vi.fn(),
@@ -92,6 +93,7 @@ vi.mock("bcryptjs", () => ({
 }));
 vi.mock("@/lib/issue-keys", () => ({
   generateIssueKeyWithRetry: vi.fn().mockResolvedValue("PRJ-1"),
+  nextIssueKey: vi.fn().mockResolvedValue("PRJ-1"),
 }));
 
 // ─── Static imports (resolved after mocks are hoisted) ────────────────────────

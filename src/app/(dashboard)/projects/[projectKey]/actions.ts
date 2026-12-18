@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { nextIssueKey } from "@/lib/issue-keys";
 import { auth } from "@/lib/auth";
 import {
   requireProjectRole,
@@ -103,13 +104,7 @@ export async function createIssue(projectKey: string, formData: {
 
     const position = await nextPositionInStatus(tx, projectId, statusId);
 
-    const lastIssue = await tx.issue.findFirst({
-      where: { projectId },
-      orderBy: { createdAt: "desc" },
-      select: { key: true },
-    });
-    const lastNum = lastIssue ? parseInt(lastIssue.key.split("-")[1], 10) : 0;
-    const issueKey = `${key}-${lastNum + 1}`;
+    const issueKey = await nextIssueKey(key, tx);
 
     return tx.issue.create({
       data: {
