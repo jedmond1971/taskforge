@@ -286,9 +286,9 @@ export function Sidebar({ onClose, collapsed, onToggleCollapse }: SidebarProps) 
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem className="cursor-pointer p-0">
-              <Link href="/settings" className="flex items-center w-full px-2 py-1.5">
+              <Link href="/account" className="flex items-center w-full px-2 py-1.5">
                 <Settings className="w-4 h-4 mr-2" />
-                Settings
+                Account
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem className="cursor-pointer p-0">

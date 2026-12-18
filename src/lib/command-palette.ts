@@ -129,7 +129,7 @@ const ALL_COMMANDS: PaletteCommand[] = [
   { id: "go-docs", label: "Go to Docs", keywords: "documentation pages wiki", href: "/docs" },
   { id: "go-projects", label: "Go to Projects", keywords: "boards", href: "/projects" },
   { id: "go-closed", label: "Go to Closed projects", keywords: "archived inactive", href: "/projects/closed" },
-  { id: "go-settings", label: "Go to Settings", keywords: "preferences account", href: "/settings" },
+  { id: "go-settings", label: "Go to Account", keywords: "settings preferences profile password theme", href: "/account" },
   { id: "go-org-settings", label: "Go to Org Settings", keywords: "organization members groups", href: "/org-settings" },
   { id: "go-admin", label: "Go to Admin", keywords: "administration users orgs", href: "/admin" },
   { id: "create-issue", label: "Create issue", keywords: "new add ticket task bug" },
