@@ -73,8 +73,14 @@ export function IssueForm({
   const [dueDate, setDueDate] = useState<string>(
     issue?.dueDate ? new Date(issue.dueDate).toISOString().split("T")[0] : ""
   );
+  // "Create another" (UX review #8): after a create, keep the dialog open with
+  // type, status, priority, assignee, labels and due date kept, title and
+  // description cleared. editorKey remounts the rich-text editor to empty it.
+  const [createAnother, setCreateAnother] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
+  const [createdCount, setCreatedCount] = useState(0);
 
-  const selectClass = "w-full px-3 py-2 bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-primary";
+  const selectClass = "w-full px-3 py-2 border border-input bg-transparent rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary";
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -98,7 +104,7 @@ export function IssueForm({
           });
           toast.success("Issue updated");
         } else {
-          await createIssue(projectKey, {
+          const created = await createIssue(projectKey, {
             title: title.trim(),
             description: description || undefined,
             statusId,
@@ -109,7 +115,17 @@ export function IssueForm({
             dueDate: dueDateValue ?? undefined,
             parentId: parentId ?? null,
           });
-          toast.success("Issue created");
+          const key = created?.issue?.key;
+          toast.success(key ? `Created ${key}` : "Issue created");
+          if (createAnother) {
+            setTitle("");
+            setDescription("");
+            setEditorKey((k) => k + 1);
+            setCreatedCount((n) => n + 1);
+            router.refresh();
+            requestAnimationFrame(() => document.getElementById("issue-form-title")?.focus());
+            return;
+          }
         }
         onSuccess?.();
         router.refresh();
@@ -123,25 +139,26 @@ export function IssueForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-red-600 dark:text-red-400 text-sm">
+        <div className="bg-danger-soft rounded-lg p-3 text-danger text-sm">
           {error}
         </div>
       )}
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Title *</label>
+        <label className="text-sm font-medium text-foreground">Title *</label>
         <Input
+          id="issue-form-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Issue title"
           required
-          className="bg-zinc-50 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
         />
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Description</label>
+        <label className="text-sm font-medium text-foreground">Description</label>
         <RichTextEditor
+          key={editorKey}
           value={description}
           onChange={setDescription}
           placeholder="Add a description..."
@@ -152,7 +169,7 @@ export function IssueForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Status</label>
+          <label className="text-sm font-medium text-foreground">Status</label>
           <select
             value={statusId}
             onChange={(e) => setStatusId(e.target.value)}
@@ -165,7 +182,7 @@ export function IssueForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Priority</label>
+          <label className="text-sm font-medium text-foreground">Priority</label>
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as IssuePriority)}
@@ -178,7 +195,7 @@ export function IssueForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Type</label>
+          <label className="text-sm font-medium text-foreground">Type</label>
           <select
             value={type}
             onChange={(e) => setType(e.target.value as IssueType)}
@@ -191,7 +208,7 @@ export function IssueForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Assignee</label>
+          <label className="text-sm font-medium text-foreground">Assignee</label>
           <select
             value={assigneeId}
             onChange={(e) => setAssigneeId(e.target.value)}
@@ -206,7 +223,7 @@ export function IssueForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Due Date</label>
+        <label className="text-sm font-medium text-foreground">Due Date</label>
         <input
           type="date"
           value={dueDate}
@@ -216,14 +233,26 @@ export function IssueForm({
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Labels</label>
+        <label className="text-sm font-medium text-foreground">Labels</label>
         <LabelInput labels={labels} onChange={setLabels} disabled={isPending} />
-        <p className="text-xs text-zinc-400 dark:text-zinc-500">Type a label and press Enter or comma to add</p>
+        <p className="text-xs text-muted-foreground">Type a label and press Enter or comma to add</p>
       </div>
 
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex items-center justify-end gap-2 pt-2">
+        {!issue && (
+          <label className="mr-auto flex items-center gap-2 text-sm text-muted-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={createAnother}
+              onChange={(e) => setCreateAnother(e.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            Create another
+            {createdCount > 0 && <span className="text-xs">({createdCount} created)</span>}
+          </label>
+        )}
         {onCancel && (
-          <Button type="button" variant="outline" onClick={onCancel} className="border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
         )}

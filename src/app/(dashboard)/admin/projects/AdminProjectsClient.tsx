@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Search, ExternalLink, Trash2, Lock, Unlock, FolderKanban } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { RowAction } from "@/components/ui/row-action";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -199,26 +200,14 @@ export function AdminProjectsClient({
                       <Button variant="ghost" size="icon-sm" render={<Link href={`/projects/${project.key}/board`} />}>
                         <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
+                      <RowAction
+                        icon={project.isClosed ? Unlock : Lock}
+                        label={project.isClosed ? "Reopen" : "Close"}
+                        tone={project.isClosed ? "success" : "warning"}
                         onClick={() => handleCloseToggle(project)}
                         disabled={toggling === project.id}
-                        title={project.isClosed ? "Reopen project" : "Close project"}
-                      >
-                        {project.isClosed ? (
-                          <Unlock className="w-3.5 h-3.5 text-success" />
-                        ) : (
-                          <Lock className="w-3.5 h-3.5 text-warning" />
-                        )}
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => openDelete(project)}
-                      >
-                        <Trash2 className="w-3.5 h-3.5 text-danger" />
-                      </Button>
+                      />
+                      <RowAction icon={Trash2} label="Delete" tone="danger" onClick={() => openDelete(project)} />
                     </div>
                   </td>
                 </tr>

@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -33,7 +34,7 @@ export default async function DocsPage() {
   const closedProjects = projects.filter((p) => p.isClosed);
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className={PAGE_WIDTH.reading}>
       <div>
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">Docs</h1>
         <p className="text-zinc-500 text-sm mt-1">Documentation spaces across your projects</p>

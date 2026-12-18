@@ -8,6 +8,7 @@ import { Search, Plus, Pencil, Trash2, KeyRound, FolderPlus, Users } from "lucid
 import { EmptyState } from "@/components/ui/empty-state";
 import type { UserRole } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { RowAction } from "@/components/ui/row-action";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -192,18 +193,10 @@ export function AdminUsersClient({ initialUsers }: { initialUsers: AdminUser[] }
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon-sm" title="Reset password" onClick={() => openAction(user, "reset")}>
-                        <KeyRound className="w-3.5 h-3.5 text-muted-foreground" />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" title="Add to project" onClick={() => openAction(user, "addToProject")}>
-                        <FolderPlus className="w-3.5 h-3.5 text-muted-foreground" />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" title="Edit user" aria-label="Edit user" onClick={() => openAction(user, "edit")}>
-                        <Pencil className="w-3.5 h-3.5 text-muted-foreground" />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" title="Delete user" aria-label="Delete user" onClick={() => openAction(user, "delete")}>
-                        <Trash2 className="w-3.5 h-3.5 text-danger" />
-                      </Button>
+                      <RowAction icon={KeyRound} label="Reset password" onClick={() => openAction(user, "reset")} />
+                      <RowAction icon={FolderPlus} label="Add to project" onClick={() => openAction(user, "addToProject")} />
+                      <RowAction icon={Pencil} label="Edit" onClick={() => openAction(user, "edit")} />
+                      <RowAction icon={Trash2} label="Delete" tone="danger" onClick={() => openAction(user, "delete")} />
                     </div>
                   </td>
                 </tr>

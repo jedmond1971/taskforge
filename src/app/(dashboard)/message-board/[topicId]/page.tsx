@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Pin } from "lucide-react";
@@ -34,7 +35,7 @@ export default async function TopicPage({ params }: { params: Promise<{ topicId:
   const canEdit = isManager || topic.author.id === user.id;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <div className={PAGE_WIDTH.reading}>
       <SetPageTitle title={topic.title} />
       <Link href="/message-board" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Message board

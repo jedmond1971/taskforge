@@ -1,3 +1,4 @@
+import { PAGE_WIDTH } from "@/components/ui/page-width";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -28,7 +29,7 @@ export default async function ProjectsPage() {
   const projects = await getProjects(session.user.id);
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className={PAGE_WIDTH.standard}>
       <PageHeader
         title="Projects"
         subtitle={`${projects.length} project${projects.length !== 1 ? "s" : ""}`}

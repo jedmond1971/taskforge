@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Search, Plus, Users, Trash2, UserMinus, Building2 } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { RowAction } from "@/components/ui/row-action";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -272,12 +273,8 @@ export function AdminOrgsClient({
                   <td className="px-4 py-3 text-sm text-muted-foreground">{new Date(org.createdAt).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon-sm" onClick={() => openManageMembers(org)} title="Manage members">
-                        <Users className="w-3.5 h-3.5 text-muted-foreground" />
-                      </Button>
-                      <Button variant="ghost" size="icon-sm" onClick={() => { setDeleteOrg(org); setConfirmName(""); }}>
-                        <Trash2 className="w-3.5 h-3.5 text-danger" />
-                      </Button>
+                      <RowAction icon={Users} label="Members" onClick={() => openManageMembers(org)} />
+                      <RowAction icon={Trash2} label="Delete" tone="danger" onClick={() => { setDeleteOrg(org); setConfirmName(""); }} />
                     </div>
                   </td>
                 </tr>
