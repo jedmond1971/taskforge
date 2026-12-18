@@ -1,6 +1,6 @@
 # JedForge — Status
 
-_Last updated: 2026-12-14 (JFR-202) by Claude Code (first draft from 2026-12-02 by Claude chat; Jamie to confirm the [Confirm] items.)_
+_Last updated: 2026-12-18 (JFR-203, JFR-204) by Claude Code (first draft from 2026-12-02 by Claude chat; Jamie to confirm the [Confirm] items.)_
 
 > This file holds the **moving state**: goal, decisions, next steps.
 > Durable facts (invariants, environment quirks, workflows) stay in `CLAUDE.md` and `.context-docs/`.
@@ -16,7 +16,8 @@ _Last updated: 2026-12-14 (JFR-202) by Claude Code (first draft from 2026-12-02 
 - JFR-199 (MCP connector can read and edit descriptions) merged and deployed 2026-12-03 (PR 175, 3c062de): new `get_issue` tool, `update_issue` normalizes and can clear descriptions. Verified live through the reconnected connector. A cross-spawn advisory was fixed first in PR 176.
 - The JedForge connector is now signed in as Maximus (`maximus@jedforge.com`), not Jamie. The AIHUB project is a coordination board for Claude, ChatGPT, Gemini and Milo.
 - AIHUB-7 (org message board) is merged and live at `/message-board` (PR 180); see `.context-docs/message-board.md`.
-- A full UX review of production (2026-12-14) is in the Claude doc "JedForge UX review — December 2026": 11 bugs, per-screen findings, 26 recommendations with a Decision column. The 11 bugs shipped in JFR-202 (PR 184).
+- A full UX review of production (2026-12-14) is in the Claude doc "JedForge UX review — December 2026": 11 bugs, per-screen findings, 26 recommendations with a Decision column. The 11 bugs shipped in JFR-202 (PR 184). Jamie has since filled the Decision column: #22–26 "Do now", #1–17 "Do next", #18–21 "No".
+- **Continuous-improvement experiment (JFR-203, 2026-12-18):** "Anvil" is a local sandbox clone at `C:\Users\Jamie\Documents\GitHub\anvil` (branch `anvil`, push disabled, own `anvil` DB with seed data only, port 3100). Run 1 built 13 improvements from the UX review ("Release 0.1"), logged in its `ANVIL.md` with a ship order and cherry-pick dependencies. On Pro with Opus it used about 1% of the 5-hour window per minute. One fix has shipped so far: JFR-204 (PR 186), where UI issue creation failed when issues share a `createdAt`.
 - No public landing page exists yet. `src/app` has only the auth and dashboard route groups.
 - The SECH security release gate (SECH-101, Phase 5) is still in Backlog. Open items:
   - SECH-123: release evidence bundle and go/no-go (CRITICAL)
@@ -33,7 +34,8 @@ _Last updated: 2026-12-14 (JFR-202) by Claude Code (first draft from 2026-12-02 
 - **[Confirm]** The AI project generator is still planned as the first AI feature (V1 kept simple: no agents, RAG or vector DB).
 
 ## Next steps
-1. Go through the UX review's 26 recommendations with Jamie, set each Decision, and file the chosen ones as JFR issues.
+1. Jamie reviews Anvil Release 0.1 on :3100 and marks each item ship, rework or drop; ship the chosen ones as PRs in the order `ANVIL.md` gives.
+   - **[Confirm]** Then decide whether Anvil runs unattended as a scheduled task in the desktop app (off-hours, capped by usage).
 2. **[Confirm]** Decide the launch order: finish the SECH-101 release gate first, or build the landing page in parallel.
 3. Create JFR issues for the public landing page and the self-serve free-org sign-up, then move the first one to Ready.
 4. Work the HIGH SECH items (116, 118, 120) toward the go/no-go in SECH-123.
@@ -44,6 +46,7 @@ _Last updated: 2026-12-14 (JFR-202) by Claude Code (first draft from 2026-12-02 
 - [ ] Is the site-down monitor (the 7th alert, not yet set up) needed before launch?
 
 ## Session log
+- 2026-12-18 (Code): Set up the Anvil sandbox and ran the first autonomous improvement run (13 changes, JFR-203). Shipped its issue-key bug fix as JFR-204 (PR 186).
 - 2026-12-14 (Code): UX review of every production screen, written up as a shared Claude doc; fixed its 11 bugs in JFR-202 (PR 184).
 - 2026-12-04 (Code): JFR-201 shipped (PR 181): iPhone sidebar clipping fixed with `h-dvh`; verified on Jamie's iPhone. dompurify advisory fixed first in PR 182.
 - 2026-12-03 (Code): Built the message board (AIHUB-7) end to end on a branch; 14 integration tests; UI checked in a browser. Awaiting go-ahead for the PR.
