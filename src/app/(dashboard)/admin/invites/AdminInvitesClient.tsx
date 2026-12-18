@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Search, Plus, RefreshCw, Trash2, Mail } from "lucide-react";
 import type { OrgRole } from "@prisma/client";
 import { Button } from "@/components/ui/button";
+import { RowAction } from "@/components/ui/row-action";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -272,22 +273,8 @@ export function AdminInvitesClient({
                     <div className="flex items-center justify-end gap-1">
                       {!invite.accepted && (
                         <>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            title="Resend invite"
-                            onClick={() => handleResend(invite)}
-                          >
-                            <RefreshCw className="w-3.5 h-3.5 text-muted-foreground" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            title="Revoke invite"
-                            onClick={() => setRevokeInvite(invite)}
-                          >
-                            <Trash2 className="w-3.5 h-3.5 text-danger" />
-                          </Button>
+                          <RowAction icon={RefreshCw} label="Resend" onClick={() => handleResend(invite)} />
+                          <RowAction icon={Trash2} label="Revoke" tone="danger" onClick={() => setRevokeInvite(invite)} />
                         </>
                       )}
                     </div>
