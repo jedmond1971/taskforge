@@ -18,6 +18,7 @@ const MAX_HISTORY = 5;
 
 const FIELDS = new Set([
   "status",
+  "statusCategory",
   "priority",
   "type",
   "assignee",
@@ -28,6 +29,7 @@ const FIELDS = new Set([
   "labels",
   "createdAt",
   "updatedAt",
+  "dueDate",
   "key",
 ]);
 

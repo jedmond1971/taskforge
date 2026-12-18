@@ -100,6 +100,7 @@ const KNOWN_FIELDS = new Set([
   "labels",
   "createdat",
   "updatedat",
+  "duedate",
   "key",
 ]);
 
@@ -116,6 +117,7 @@ const FIELD_CANONICAL: Record<string, string> = {
   labels: "labels",
   createdat: "createdAt",
   updatedat: "updatedAt",
+  duedate: "dueDate",
   key: "key",
 };
 
