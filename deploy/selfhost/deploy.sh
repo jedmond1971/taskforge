@@ -10,6 +10,24 @@ REPO_DIR=/opt/jedforge/repo
 OWNER_REPO=jedmond1971/taskforge
 COMPOSE=(docker compose --env-file /opt/jedforge/.env -f "$REPO_DIR/deploy/selfhost/docker-compose.yml")
 
+# Disk hygiene. Each build leaves the previous image untagged and adds build cache, and
+# nothing removed either: on 2026-12-18 they reached 57 GB of a 60 GB disk, the build
+# failed with "no space left on device", and Postgres (same disk) crashed until the disk
+# was grown. Below MIN_FREE_GB we clean up first and refuse to build if that is not
+# enough, because a build that fills the disk takes the database down with it.
+MIN_FREE_GB=15
+free_gb() { df --output=avail -BG /var/lib/containerd | tail -1 | tr -dc '0-9'; }
+cleanup() {
+  # Untagged images only: jedforge-app:latest and :prev (the rollback image) are tagged,
+  # and so are the db/garage/cloudflared images, so none of them is touched.
+  docker image prune -f >/dev/null || true
+  docker builder prune -f --max-used-space 10GB >/dev/null || true
+}
+
+# The whole run is one function, called on the last line: bash parses it completely before
+# running it, so the git reset below can rewrite this file (a deploy that changes deploy.sh)
+# without the running copy reading the new file from the old byte offset.
+main() {
 cd "$REPO_DIR"
 git fetch -q origin main
 SHA=$(git rev-parse origin/main)
@@ -24,6 +42,15 @@ if [ "$total" -eq 0 ] || [ "$bad" -ne 0 ]; then
   exit 0
 fi
 
+if [ "$(free_gb)" -lt "$MIN_FREE_GB" ]; then
+  echo "deploy: only $(free_gb) GB free, cleaning up before the build"
+  cleanup
+fi
+if [ "$(free_gb)" -lt "$MIN_FREE_GB" ]; then
+  echo "deploy: only $(free_gb) GB free after cleanup (need $MIN_FREE_GB); not building $SHA" >&2
+  exit 1
+fi
+
 echo "deploy: building $SHA"
 docker tag jedforge-app:latest jedforge-app:prev 2>/dev/null || true
 git reset -q --hard "$SHA"
@@ -32,7 +59,13 @@ git reset -q --hard "$SHA"
 
 for _ in $(seq 1 40); do
   state=$(docker inspect -f '{{.State.Health.Status}}' jedforge-app-1 2>/dev/null || echo none)
-  [ "$state" = healthy ] && { echo "$SHA" > /opt/jedforge/.deployed-sha; echo "deploy: $SHA live"; exit 0; }
+  if [ "$state" = healthy ]; then
+    echo "$SHA" > /opt/jedforge/.deployed-sha
+    echo "deploy: $SHA live"
+    cleanup
+    echo "deploy: $(free_gb) GB free after cleanup"
+    exit 0
+  fi
   sleep 5
 done
 
@@ -42,3 +75,7 @@ if docker image inspect jedforge-app:prev >/dev/null 2>&1; then
   "${COMPOSE[@]}" up -d --no-build app
 fi
 exit 1
+}
+
+main "$@"
+exit $?
